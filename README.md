@@ -2,6 +2,7 @@
 
 網址：https://changjenhsin0602.github.io/grade12-english/
 
+- `B1/`：Book 1（高一上，統測複習）
 - `B5/`：Book 5（高三上）L1–L6
 - `B6/`：Book 6（高三下）L1–L6
 
@@ -9,6 +10,7 @@
 
 | 冊 | 課 | 遊戲 | 網址 |
 | --- | --- | --- | --- |
+| B1 | L5 | B1L5-01 字彙盲盒（情境猜單字＋課本例句，共三關） | https://changjenhsin0602.github.io/grade12-english/B1/L5-01/ |
 | B5 | L3–L4 | 單字片語挑戰（中英四選一） | https://changjenhsin0602.github.io/grade12-english/B5/L3-L4-words-phrases/ |
 | B5 | L3–L4 | 重點複習挑戰（25 個重點，中英四選一） | https://changjenhsin0602.github.io/grade12-english/B5/L3-L4-review-quiz/ |
 | B5 | L5 | B5L5-01 字彙盲盒（情境猜單字＋課本例句，共三關） | https://changjenhsin0602.github.io/grade12-english/B5/L5-01/ |
