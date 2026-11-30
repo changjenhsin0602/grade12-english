@@ -238,6 +238,7 @@ R.forEach(r=>{r.base=JSON.parse(JSON.stringify(r.qs))});
 function buildQs(r){let l=r.base.map(q=>JSON.parse(JSON.stringify(q)));if(r.fill&&l.length<r.fill){const ex=shuf(R[r.from].base).slice(0,r.fill-l.length);l=l.concat(ex.map(q=>JSON.parse(JSON.stringify(q))))}return shuf(l)}
 R.forEach(r=>{r.qs=buildQs(r);const sec=shuf(r.qs.map((_,i)=>i)).slice(0,2);r.qs.forEach((q,i)=>{q.ord=shuf([0,1,2,3]);q.sec=sec.includes(i);q.st={open:true,tried:[],done:false,paid:false,hint:false}})});
 
+const LIM=()=>st.r===0?10:30;
 let st={r:0,i:0,n:4,t:10,view:'q',sc:[0,0,0,0,0,0]},left=0,tick=null,paused=false;
 try{const s=JSON.parse(localStorage.getItem('b5l5q')||'null');if(s&&Array.isArray(s.sc))st.n=s.n,st.sc=s.sc}catch(e){}
 const save=()=>{try{localStorage.setItem('b5l5q',JSON.stringify({n:st.n,sc:st.sc}))}catch(e){}};
@@ -248,9 +249,9 @@ const cur=()=>R[st.r].qs[st.i];
 
 function stopT(){clearInterval(tick);tick=null}
 function drawT(){const s=cur().st,el=$('timer');el.hidden=true;if(el.hidden)return;
-  $('tnum').textContent=paused&&left===st.t?'▶':left;$('tbar').style.height=(100*(1-left/st.t))+'%';el.classList.toggle('low',left<=5&&!paused);el.classList.toggle('paused',paused)}
+  $('tnum').textContent=paused&&left===LIM()?'▶':left;$('tbar').style.height=(100*(1-left/LIM()))+'%';el.classList.toggle('low',left<=5&&!paused);el.classList.toggle('paused',paused)}
 let t0=0;
-function startT(){stopT();paused=false;left=st.t;t0=performance.now();if(!st.t||cur().st.done){drawT();return}drawT();
+function startT(){stopT();paused=false;left=LIM();t0=performance.now();if(!LIM()||cur().st.done){drawT();return}drawT();
   tick=setInterval(()=>{if(paused)return;left--;if(left<=0){stopT();clearAdv();go(1);return}drawT()},1000)}
 let adv=null,advLeft=0;
 function clearAdv(){clearInterval(adv);adv=null;$('adv').hidden=true}
@@ -284,7 +285,7 @@ function render(){
 function nextState(){$('next').disabled=!cur().st.done}
 function pick(oi){const s=cur().st;if(s.done||s.late||s.tried.includes(oi))return;s.time=(performance.now()-t0)/1000;s.res=oi===0?'ok':'no';if(oi===0){s.done=true;stopT()}else{s.tried.push(oi);s.done=true;s.shown=true;s.wrong=true;stopT()}render();drawT();nextState();autoNext(2)}
 function go(d){clearAdv();if(st.view==='res')return;const s=cur().st;
-  if(!s.res){s.res='late';s.time=Math.min(st.t,(performance.now()-t0)/1000)}
+  if(!s.res){s.res='late';s.time=Math.min(LIM(),(performance.now()-t0)/1000)}
   if(st.i+1>=R[st.r].qs.length){stopT();showRes();return}
   st.i++;render();startT();nextState()}
 function resetRound(r){R[r].qs=buildQs(R[r]);R[r].qs.forEach(q=>{q.ord=shuf([0,1,2,3]);q.st={open:true,tried:[],done:false}})}
