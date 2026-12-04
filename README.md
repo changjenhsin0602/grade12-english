@@ -4,6 +4,7 @@
 
 - `B1/`：Book 1（高一上，統測複習）
 - `B2/`：Book 2（高一下，統測複習）
+- `B3/`：Book 3（高二上，統測複習）
 - `B5/`：Book 5（高三上）L1–L6
 - `B6/`：Book 6（高三下）L1–L6
 
@@ -13,6 +14,8 @@
 | --- | --- | --- | --- |
 | B1 | L5 | B1L5-01 字彙盲盒（情境猜單字＋課本例句，共三關） | https://changjenhsin0602.github.io/grade12-english/B1/L5-01/ |
 | B2 | L1–L6 | 文法搖滾巡迴（41 個文法句型，6 關各 10 題，含錯題本與證書） | https://changjenhsin0602.github.io/grade12-english/B2/L1-L6-grammar-rock/ |
+| B3 | L1–L6 | 單字片語搖滾巡迴（176 個單字片語，18 關各 10 題，含錯題本與證書） | https://changjenhsin0602.github.io/grade12-english/B3/L1-L6-words-rock/ |
+| B3 | L1–L6 | 文法搖滾巡迴（55 個文法句型，6 關各 10 題，含錯題本與證書） | https://changjenhsin0602.github.io/grade12-english/B3/L1-L6-grammar-rock/ |
 | B5 | L3–L4 | 單字片語挑戰（中英四選一） | https://changjenhsin0602.github.io/grade12-english/B5/L3-L4-words-phrases/ |
 | B5 | L3–L4 | 重點複習挑戰（25 個重點，中英四選一） | https://changjenhsin0602.github.io/grade12-english/B5/L3-L4-review-quiz/ |
 | B5 | L5 | B5L5-01 字彙盲盒（情境猜單字＋課本例句，共三關） | https://changjenhsin0602.github.io/grade12-english/B5/L5-01/ |

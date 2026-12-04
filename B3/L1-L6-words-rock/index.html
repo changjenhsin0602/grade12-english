@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B3 L1–L6 單字片語搖滾巡迴</title>
+<style>
+:root{--bg:#0f0f14;--panel:#1b1b24;--panel2:#14141c;--ink:#f5f3ee;--mute:#a9a6b5;--hot:#ff3d5a;--amp:#ffd23f;--ok:#2ee59d;--no:#ff4d4d;--line:#2c2c3a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;justify-content:center;background:radial-gradient(1200px 600px at 50% -10%,#3a0d1a 0%,transparent 60%),var(--bg)}
+.wrap{width:100%;max-width:560px;padding:18px 16px 48px}
+.screen{display:none}.screen.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:32px;line-height:1.15;margin:6px 0 4px;letter-spacing:.5px}
+h1 span{color:var(--hot)}
+h2{font-size:22px;margin:4px 0 12px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px;line-height:1.6}
+.sub a{color:var(--amp)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
+input{width:100%;font-size:18px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#121219;color:var(--ink);outline:none}
+input:focus{border-color:var(--amp)}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.btn{display:block;width:100%;margin-top:14px;padding:15px;font-size:19px;font-weight:800;border:0;border-radius:14px;background:var(--hot);color:#fff;cursor:pointer;letter-spacing:1px;box-shadow:0 6px 0 #a3142c;transition:transform .05s;font-family:inherit}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #a3142c}
+.btn.amp{background:var(--amp);color:#1b1400;box-shadow:0 6px 0 #a7851a}
+.btn.ghost{background:transparent;border:2px solid var(--line);box-shadow:none;color:var(--ink);font-size:16px;padding:12px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.err{color:var(--no);font-size:14px;min-height:18px;margin-top:8px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.music{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+/* map */
+.stages{display:grid;gap:10px}
+.stage{display:flex;align-items:center;gap:12px;background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;color:var(--ink);text-align:left;font-family:inherit;width:100%}
+.stage:hover{border-color:var(--hot)}
+.stage.lock{opacity:.45;cursor:not-allowed}
+.stage .no{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;background:#26263a}
+.stage.done .no{background:radial-gradient(circle at 50% 50%,#111 0 18%,var(--amp) 19% 26%,#111 27% 100%);color:transparent}
+.stage .t{flex:1;min-width:0}
+.stage .t b{display:block;font-size:17px}
+.stage .t small{color:var(--mute);font-size:13px}
+.stars{color:var(--amp);font-size:16px;letter-spacing:1px;white-space:nowrap}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tools .btn{margin-top:0;font-size:16px;padding:13px}
+.badge{display:inline-block;background:var(--hot);color:#fff;border-radius:99px;padding:0 8px;font-size:13px;margin-left:4px}
+/* play */
+.hud{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:#26263a;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hot),var(--amp));transition:width .3s}
+.crowd{display:flex;align-items:flex-end;gap:3px;height:34px;margin:0 0 12px}
+.crowd i{flex:1;background:linear-gradient(0deg,var(--hot),var(--amp));border-radius:3px 3px 0 0;height:10%;transition:height .25s}
+.crowd.hype i{animation:jump .35s ease-in-out infinite alternate}
+@keyframes jump{to{transform:scaleY(.6)}}
+.crowd i:nth-child(odd){animation-delay:.17s}
+.pt{font-size:13px;color:var(--amp);margin-bottom:6px;min-height:18px}
+.encore{display:none;background:var(--hot);color:#fff;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;margin-bottom:8px;width:max-content}
+.q{font-size:23px;font-weight:700;line-height:1.45;margin:2px 0 16px;word-break:break-word}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font-size:18px;padding:13px 14px;border-radius:14px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;display:flex;gap:12px;align-items:center;transition:transform .08s,background .15s,border-color .15s;font-family:inherit;line-height:1.35}
+.opt b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#26263a;font-size:15px;flex:none}
+.opt:active{transform:scale(.98)}
+.opt.right{border-color:var(--ok);background:#12301f}
+.opt.wrong{border-color:var(--no);background:#3a1418;animation:shake .3s}
+.opt.gone{opacity:.15;pointer-events:none}
+.opts.locked .opt{pointer-events:none}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.power{display:flex;gap:8px;margin-top:12px}
+.power button{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px;font-size:15px;cursor:pointer;font-family:inherit}
+.power button[disabled]{opacity:.35;cursor:default}
+.exp{display:none;margin-top:14px;padding:14px;border-radius:14px;background:#1f1f2b;border-left:5px solid var(--ok);font-size:16px;line-height:1.6}
+.exp.miss{border-left-color:var(--no)}
+.exp b{font-size:18px}
+.pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:44px;font-weight:900;pointer-events:none;opacity:0;text-shadow:0 4px 18px #000}
+.pop.go{animation:pop .8s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+/* result */
+.big{font-size:64px;font-weight:900;text-align:center;line-height:1;margin:6px 0}
+.big small{font-size:22px;color:var(--mute)}
+.center{text-align:center}
+.bigstars{font-size:46px;color:var(--amp);text-align:center;letter-spacing:6px}
+.record{width:110px;height:110px;margin:6px auto;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 3px,#1c1c1c 3px 5px);position:relative;animation:spin 3s linear infinite;box-shadow:0 0 30px #ffd23f55}
+.record:after{content:"";position:absolute;inset:38%;border-radius:50%;background:var(--amp)}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* rehearsal & wrong book */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.tabs button{flex:none;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;font-family:inherit}
+.tabs button.on{background:var(--hot);border-color:var(--hot)}
+.gcard{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;line-height:1.6}
+.gcard b{color:var(--amp);font-size:17px}
+.gcard div{color:#d9d6e2;font-size:15px}
+.wq{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--no);border-radius:12px;padding:12px 14px;margin-bottom:10px;line-height:1.55;font-size:15px}
+.wq .ans{color:var(--ok);font-weight:700}
+.wq small{color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:24px 0}
+/* certificate */
+.cert{background:#fbf7ec;color:#1d1a14;border-radius:16px;padding:64px 20px 22px;border:6px double #b8892b;position:relative}
+.cert h2{text-align:center;margin:0;font-size:28px;letter-spacing:6px;color:#8a1c2b}
+.cert .en{text-align:center;font-size:12px;letter-spacing:3px;color:#8a7a55;margin-bottom:12px}
+.cert .who{text-align:center;font-size:24px;font-weight:800;margin:8px 0 2px}
+.cert .meta{text-align:center;font-size:14px;color:#5b5444}
+.cert .score{display:flex;justify-content:center;gap:16px;margin:16px 0 10px}
+.cert .score div{text-align:center;background:#f1e9d3;border-radius:12px;padding:8px 14px}
+.cert .score b{display:block;font-size:30px;color:#8a1c2b}
+.cert .score span{font-size:13px;color:#5b5444}
+.cert table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.cert td{padding:4px 6px;border-bottom:1px dashed #d8ccaa}
+.cert td:last-child{text-align:right}
+.cert .drillrec{margin-top:12px;text-align:center;background:#f1e9d3;border-radius:12px;padding:8px 10px;font-size:13px;color:#5b5444}
+.cert .drillrec b{display:block;font-size:17px;color:#1d6b3a;margin:2px 0}
+.cert .drillrec span{font-size:12px}
+.cert .drillrec.yes{background:#dff3e4;border:2px solid #1d6b3a}
+.cert .drillrec.no{background:#f8e1e1;border:2px solid #a3142c}
+.cert .drillrec.no b{color:#a3142c}
+.cert .code{margin-top:12px;text-align:center;font-size:13px;color:#5b5444}
+.cert .code b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;letter-spacing:3px;color:#1d1a14}
+.cert .seal{position:absolute;left:50%;top:10px;margin-left:-24px;width:48px;height:48px;border-radius:50%;background:#8a1c2b;color:#fbf7ec;display:grid;place-items:center;font-size:9px;font-weight:800;transform:rotate(-12deg);text-align:center;line-height:1.1}
+.tip{text-align:center;color:var(--amp);font-size:16px;margin:12px 0 0}
+.ok{color:var(--ok)}.bad{color:var(--no)}
+.foot{margin-top:22px;text-align:center;font-size:13px;color:var(--mute)}
+.foot a{color:var(--mute)}
+.group{font-size:15px;color:var(--amp);margin:16px 2px 2px;font-weight:700}
+.group:first-child{margin-top:0}
+.cardq{font-size:28px}
+.cert td:first-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="screen on" id="s-start">
+  <h1>🎸 單字片語<span>搖滾巡迴</span></h1>
+  <p class="sub">B3 Lessons 1–6 單字＋片語｜18 關，每關 10 題，講義上的 176 個單字、衍生字和片語全部考到<br>英→中、中→英都有。每答對一題，台下就更嗨！全部玩過拿證書，截圖交給老師登記成績。<br><a href="../../">← 回高三英文遊戲目錄</a></p>
+  <div class="card">
+    <div class="row">
+      <div><label for="cls">班級</label><input id="cls" inputmode="numeric" placeholder="例：301" autocomplete="off"></div>
+      <div><label for="seat">座號</label><input id="seat" inputmode="numeric" placeholder="例：12" autocomplete="off"></div>
+    </div>
+    <label for="name">姓名</label><input id="name" placeholder="你的名字" autocomplete="off">
+    <div class="err" id="err"></div>
+    <button class="btn" id="go">🤘 開始巡迴</button>
+    <button class="btn ghost" id="reset" style="display:none">換人玩（清除這台裝置的紀錄）</button>
+  </div>
+  <p class="sub" style="font-size:14px">🥁 有太鼓搖滾背景音樂，可隨時按右上角關掉。<br>所有關卡都開放，想先複習哪裡就先玩哪裡；每關都玩過就能領證書。<br>答對 7 題以上拿金唱片，可以重玩拿三顆星；證書會同時記錄「第一次」和「最佳」成績，還有錯題重練紀錄。</p>
+</section>
+
+<section class="screen" id="s-map">
+  <div class="topbar"><span class="pill" id="who"></span><button class="music" data-music>🔊 音樂</button></div>
+  <h2>🗺️ 巡迴路線</h2>
+  <div class="stages" id="stages"></div>
+  <div class="tools">
+    <button class="btn ghost" id="toReh">📖 排練室<br><small>單字片語卡</small></button>
+    <button class="btn ghost" id="toWrong">📒 錯題本<span class="badge" id="wbadge">0</span><br><small>複習＋重練</small></button>
+  </div>
+  <button class="btn amp" id="toCert">🏆 領取證書</button>
+  <p class="foot"><a href="#" id="toVerify">老師驗證證書</a></p>
+</section>
+
+<section class="screen" id="s-pre">
+  <div class="topbar"><button class="music" id="preBack">← 路線</button><button class="music" data-music>🔊 音樂</button></div>
+  <h2 id="preTitle"></h2>
+  <p class="sub">上台前先排練一下這一關的內容 👇</p>
+  <div id="preCards"></div>
+  <button class="btn" id="preGo">🎤 上台演出（10 題）</button>
+</section>
+
+<section class="screen" id="s-play">
+  <div class="hud">
+    <span class="pill" id="hq">1 / 10</span>
+    <span class="pill" id="hs">⭐ 0</span>
+    <span class="pill" id="hc">🔥 x0</span>
+    <button class="music" data-music>🔊</button>
+  </div>
+  <div class="bar"><i id="hb"></i></div>
+  <div class="crowd" id="crowd"></div>
+  <div class="encore" id="enc">🔥 安可題！分數加倍</div>
+  <div class="pt" id="qpt"></div>
+  <div class="q" id="qt"></div>
+  <div class="opts" id="qo"></div>
+  <div class="power" id="power">
+    <button id="pPick">🎸 撥片：刪兩個錯的</button>
+    <button id="pHint">📒 小抄：給提示</button>
+  </div>
+  <div class="exp" id="qe"></div>
+  <button class="btn" id="next" style="display:none">下一題 ▶</button>
+  <button class="btn ghost" id="quit" style="margin-top:18px">離開這一關</button>
+</section>
+
+<section class="screen" id="s-res">
+  <div class="card center">
+    <h2 id="rTitle"></h2>
+    <div id="rRec"></div>
+    <div class="bigstars" id="rStars"></div>
+    <div class="big" id="rScore"></div>
+    <p class="sub" id="rMsg" style="margin:8px 0 0"></p>
+  </div>
+  <button class="btn amp" id="rWrong">🔁 馬上重練這一關的錯題</button>
+  <button class="btn" id="rNext">下一關 ▶</button>
+  <button class="btn ghost" id="rRetry">🔁 再演一次這一關</button>
+  <button class="btn ghost" id="rMap">🗺️ 回路線</button>
+</section>
+
+<section class="screen" id="s-reh">
+  <div class="topbar"><button class="music" data-back>← 路線</button><button class="music" data-music>🔊 音樂</button></div>
+  <h2>📖 排練室：單字片語卡</h2>
+  <div class="tabs" id="rehTabs"></div>
+  <div id="rehCards"></div>
+</section>
+
+<section class="screen" id="s-wrong">
+  <div class="topbar"><button class="music" data-back>← 路線</button><button class="music" data-music>🔊 音樂</button></div>
+  <h2>📒 錯題本</h2>
+  <p class="sub">答錯的題目都會收進來。按「錯題重練」再答一次，答對就從錯題本畢業。重練紀錄會寫在證書上，老師會看！</p>
+  <button class="btn amp" id="drill">🔁 錯題重練</button>
+  <div class="tabs" id="wTabs" style="margin-top:14px"></div>
+  <div id="wList"></div>
+</section>
+
+<section class="screen" id="s-cert">
+  <div class="topbar"><button class="music" data-back>← 路線</button><button class="music" data-music>🔊 音樂</button></div>
+  <div id="certBox"></div>
+</section>
+
+<section class="screen" id="s-ver">
+  <div class="topbar"><button class="music" data-back>← 路線</button></div>
+  <h2>🔍 老師驗證證書</h2>
+  <p class="sub">照證書上的資料輸入，檢查驗證碼是否相符（防止學生修改截圖上的分數）。</p>
+  <div class="card">
+    <div class="row"><div><label>班級</label><input id="vc"></div><div><label>座號</label><input id="vs"></div></div>
+    <label>姓名</label><input id="vn">
+    <div class="row"><div><label>第一次答對題數</label><input id="vf" inputmode="numeric"></div><div><label>最佳答對題數</label><input id="vb" inputmode="numeric"></div></div>
+    <div class="row"><div><label>錯題重練：共練幾題</label><input id="vda" inputmode="numeric" placeholder="沒練填 0"></div><div><label>練到答對幾題</label><input id="vdm" inputmode="numeric" placeholder="沒練填 0"></div></div>
+    <label>驗證碼</label><input id="vk" style="text-transform:uppercase">
+    <button class="btn" id="vgo">驗證</button>
+    <p class="center" id="vr" style="font-size:20px;font-weight:800;margin:14px 0 0"></p>
+  </div>
+</section>
+
+</div>
+<div class="pop" id="pop"></div>
+
+<script>
+const DATA={"key": "b3-words-rock-v1", "salt": "B3WR", "stages": [{"group": "Lesson 1　Kiss Culture Shock Goodbye", "name": "Lesson 1-1", "sub": "culture … embarrassing", "short": "L1-1", "cards": [["culture (n.)", "文化"], ["cultural (adj.)", "文化的"], ["valuable (adj.)", "寶貴的"], ["value (n.)", "價值"], ["survive (vt. / vi.)", "倖存"], ["fond (adj.)", "快樂美好的；喜愛的"], ["greeting (n.)", "問候"], ["grab (vt.)", "抓取"], ["cheek (n.)", "臉頰"], ["embarrassing (adj.)", "令人尷尬的"]], "qs": [{"id": "v0e", "q": "culture (n.)", "big": true, "a": "文化", "pool": ["臉頰", "手勢；示意動作", "價值", "問候", "日程表", "驚慌", "抓取", "神聖的"], "tag": "英→中", "exp": "culture (n.)　文化", "hint": "中文開頭是「文」"}, {"id": "v1c", "q": "文化的（adj.）", "big": true, "a": "cultural", "pool": ["holy", "valuable", "fond", "embarrassing", "bounce", "gesture", "panic"], "tag": "中→英", "exp": "cultural (adj.)　文化的", "hint": "英文開頭是「c」，共 8 個字母"}, {"id": "v2e", "q": "valuable (adj.)", "big": true, "a": "寶貴的", "pool": ["令人尷尬的", "神聖的", "快樂美好的；喜愛的", "文化的", "驚慌", "欣然接受；擁抱", "使……感到尷尬", "手勢；示意動作"], "tag": "英→中", "exp": "valuable (adj.)　寶貴的", "hint": "中文開頭是「寶」"}, {"id": "v3c", "q": "價值（n.）", "big": true, "a": "value", "pool": ["cheek", "culture", "gesture", "panic", "schedule", "greeting", "valuable", "grab"], "tag": "中→英", "exp": "value (n.)　價值", "hint": "英文開頭是「v」，共 5 個字母"}, {"id": "v4e", "q": "survive (vt. / vi.)", "big": true, "a": "倖存", "pool": ["寶貴的", "手勢；示意動作", "問候", "輕輕拍打", "神聖的", "欣然接受；擁抱", "驚慌", "使……感到尷尬"], "tag": "英→中", "exp": "survive (vt. / vi.)　倖存", "hint": "中文開頭是「倖」"}, {"id": "v5c", "q": "快樂美好的；喜愛的（adj.）", "big": true, "a": "fond", "pool": ["embarrassing", "valuable", "cultural", "holy", "panic", "immediately", "greeting"], "tag": "中→英", "exp": "fond (adj.)　快樂美好的；喜愛的", "hint": "英文開頭是「f」，共 4 個字母"}, {"id": "v6e", "q": "greeting (n.)", "big": true, "a": "問候", "pool": ["手勢；示意動作", "價值", "臉頰", "驚慌", "文化", "日程表", "寶貴的", "用手勢或動作表示"], "tag": "英→中", "exp": "greeting (n.)　問候", "hint": "中文開頭是「問」"}, {"id": "v7c", "q": "抓取（vt.）", "big": true, "a": "grab", "pool": ["embarrass", "skip", "embrace", "pat", "valuable", "gesture", "panic", "culture"], "tag": "中→英", "exp": "grab (vt.)　抓取", "hint": "英文開頭是「g」，共 4 個字母"}, {"id": "v8e", "q": "cheek (n.)", "big": true, "a": "臉頰", "pool": ["價值", "問候", "日程表", "驚慌", "手勢；示意動作", "文化", "輕輕拍打", "立刻"], "tag": "英→中", "exp": "cheek (n.)　臉頰", "hint": "中文開頭是「臉」"}, {"id": "v9c", "q": "令人尷尬的（adj.）", "big": true, "a": "embarrassing", "pool": ["fond", "cultural", "holy", "valuable", "greeting", "embrace", "culture", "vanish"], "tag": "中→英", "exp": "embarrassing (adj.)　令人尷尬的", "hint": "英文開頭是「e」，共 12 個字母"}]}, {"group": "Lesson 1　Kiss Culture Shock Goodbye", "name": "Lesson 1-2", "sub": "embarrass … skip", "short": "L1-2", "cards": [["embarrass (vt.)", "使……感到尷尬"], ["bounce (vi.)", "彈起；反彈"], ["gesture (vi.)", "用手勢或動作表示"], ["gesture (n.)", "手勢；示意動作"], ["pat (vt.)", "輕輕拍打"], ["immediately (adv.)", "立刻"], ["vanish (vi.)", "（突然地）消失"], ["holy (adj.)", "神聖的"], ["schedule (n.)", "日程表"], ["skip (vt.)", "省略；跳過"]], "qs": [{"id": "v10c", "q": "使……感到尷尬（vt.）", "big": true, "a": "embarrass", "pool": ["embrace", "pat", "grab", "skip", "holy", "panic", "immediately"], "tag": "中→英", "exp": "embarrass (vt.)　使……感到尷尬", "hint": "英文開頭是「e」，共 9 個字母"}, {"id": "v11e", "q": "bounce (vi.)", "big": true, "a": "彈起；反彈", "pool": ["用手勢或動作表示", "（突然地）消失", "驚慌", "倖存", "臉頰", "神聖的", "日程表", "手勢；示意動作"], "tag": "英→中", "exp": "bounce (vi.)　彈起；反彈", "hint": "中文開頭是「彈」"}, {"id": "v12c", "q": "用手勢或動作表示（vi.）", "big": true, "a": "gesture", "pool": ["bounce", "panic", "vanish", "pat", "value", "embrace", "cultural"], "tag": "中→英", "exp": "gesture (vi.)　用手勢或動作表示", "hint": "英文開頭是「g」，共 7 個字母"}, {"id": "v13e", "q": "gesture (n.)", "big": true, "a": "手勢；示意動作", "pool": ["問候", "臉頰", "價值", "日程表", "文化", "驚慌", "立刻", "令人尷尬的"], "tag": "英→中", "exp": "gesture (n.)　手勢；示意動作", "hint": "中文開頭是「手」"}, {"id": "v14c", "q": "輕輕拍打（vt.）", "big": true, "a": "pat", "pool": ["skip", "grab", "embrace", "embarrass", "panic", "embarrassing", "culture", "cultural"], "tag": "中→英", "exp": "pat (vt.)　輕輕拍打", "hint": "英文開頭是「p」，共 3 個字母"}, {"id": "v15e", "q": "immediately (adv.)", "big": true, "a": "立刻", "pool": ["彈起；反彈", "臉頰", "快樂美好的；喜愛的", "文化", "驚慌", "問候", "神聖的", "手勢；示意動作"], "tag": "英→中", "exp": "immediately (adv.)　立刻", "hint": "中文開頭是「立」"}, {"id": "v16c", "q": "（突然地）消失（vi.）", "big": true, "a": "vanish", "pool": ["panic", "bounce", "gesture", "cheek", "embarrass", "skip", "fond", "valuable"], "tag": "中→英", "exp": "vanish (vi.)　（突然地）消失", "hint": "英文開頭是「v」，共 6 個字母"}, {"id": "v17e", "q": "holy (adj.)", "big": true, "a": "神聖的", "pool": ["寶貴的", "快樂美好的；喜愛的", "令人尷尬的", "文化的", "文化", "手勢；示意動作", "彈起；反彈", "輕輕拍打"], "tag": "英→中", "exp": "holy (adj.)　神聖的", "hint": "中文開頭是「神」"}, {"id": "v18c", "q": "日程表（n.）", "big": true, "a": "schedule", "pool": ["value", "culture", "cheek", "gesture", "panic", "greeting", "cultural"], "tag": "中→英", "exp": "schedule (n.)　日程表", "hint": "英文開頭是「s」，共 8 個字母"}, {"id": "v19e", "q": "skip (vt.)", "big": true, "a": "省略；跳過", "pool": ["使……感到尷尬", "輕輕拍打", "抓取", "欣然接受；擁抱", "臉頰", "彈起；反彈", "神聖的", "快樂美好的；喜愛的"], "tag": "英→中", "exp": "skip (vt.)　省略；跳過", "hint": "中文開頭是「省」"}]}, {"group": "Lesson 1　Kiss Culture Shock Goodbye", "name": "Lesson 1-3", "sub": "panic … on the contrary", "short": "L1-3", "cards": [["panic (vi.)", "驚慌"], ["panic (n.)", "驚慌"], ["embrace (vt.)", "欣然接受；擁抱"], ["except for", "除……之外（不包括）"], ["pick... up", "把……撿起來；接送"], ["look around", "環顧四周"], ["hand... over", "把……交給……"], ["get used to", "習慣"], ["first of all", "首先"], ["on the contrary", "相反地"]], "qs": [{"id": "v20e", "q": "panic (vi.)", "big": true, "a": "驚慌", "pool": ["彈起；反彈", "用手勢或動作表示", "（突然地）消失", "寶貴的", "價值", "文化的", "快樂美好的；喜愛的", "立刻"], "tag": "英→中", "exp": "panic (vi.)　驚慌", "hint": "中文開頭是「驚」"}, {"id": "v21c", "q": "驚慌（n.）", "big": true, "a": "panic", "pool": ["greeting", "culture", "value", "cheek", "gesture", "schedule", "embarrass", "holy"], "tag": "中→英", "exp": "panic (n.)　驚慌", "hint": "英文開頭是「p」，共 5 個字母"}, {"id": "v22e", "q": "embrace (vt.)", "big": true, "a": "欣然接受；擁抱", "pool": ["輕輕拍打", "省略；跳過", "使……感到尷尬", "抓取", "立刻", "驚慌", "神聖的", "日程表"], "tag": "英→中", "exp": "embrace (vt.)　欣然接受；擁抱", "hint": "中文開頭是「欣」"}, {"id": "v23c", "q": "除……之外（不包括）", "big": true, "a": "except for", "pool": ["hand... over", "look around", "pick... up", "first of all", "on the contrary", "get used to", "cultural", "fond"], "tag": "中→英", "exp": "except for　除……之外（不包括）", "hint": "英文開頭是「e」，共 9 個字母"}, {"id": "v24e", "q": "pick... up", "big": true, "a": "把……撿起來；接送", "pool": ["相反地", "環顧四周", "首先", "習慣", "除……之外（不包括）", "倖存", "驚慌", "臉頰"], "tag": "英→中", "exp": "pick... up　把……撿起來；接送", "hint": "中文開頭是「把」"}, {"id": "v25c", "q": "環顧四周", "big": true, "a": "look around", "pool": ["hand... over", "except for", "first of all", "get used to", "on the contrary", "pick... up", "greeting", "panic"], "tag": "中→英", "exp": "look around　環顧四周", "hint": "英文開頭是「l」，共 10 個字母"}, {"id": "v26e", "q": "hand... over", "big": true, "a": "把……交給……", "pool": ["環顧四周", "相反地", "習慣", "除……之外（不包括）", "首先", "日程表", "立刻", "抓取"], "tag": "英→中", "exp": "hand... over　把……交給……", "hint": "中文開頭是「把」"}, {"id": "v27c", "q": "習慣", "big": true, "a": "get used to", "pool": ["on the contrary", "except for", "look around", "hand... over", "first of all", "pick... up", "cultural", "value"], "tag": "中→英", "exp": "get used to　習慣", "hint": "英文開頭是「g」，共 9 個字母"}, {"id": "v28e", "q": "first of all", "big": true, "a": "首先", "pool": ["環顧四周", "除……之外（不包括）", "把……交給……", "相反地", "把……撿起來；接送", "習慣", "使……感到尷尬", "抓取"], "tag": "英→中", "exp": "first of all　首先", "hint": "中文開頭是「首」"}, {"id": "v29c", "q": "相反地", "big": true, "a": "on the contrary", "pool": ["except for", "look around", "first of all", "pick... up", "get used to", "hand... over", "value", "schedule"], "tag": "中→英", "exp": "on the contrary　相反地", "hint": "英文開頭是「o」，共 13 個字母"}]}, {"group": "Lesson 2　Wishing Upon a Star: The Walt Disney Story", "name": "Lesson 2-1", "sub": "entertain … character", "short": "L2-1", "cards": [["entertain (vt.)", "使娛樂"], ["entertainment (n.)", "娛樂"], ["convey (vt.)", "表達"], ["request (n.)", "要求"], ["request (vt.)", "要求；請求"], ["passion (n.)", "熱愛"], ["establish (vt.)", "創立；建立"], ["failure (n.)", "失敗"], ["overcome (vt.)", "克服"], ["character (n.)", "角色；人物"]], "qs": [{"id": "v30e", "q": "entertain (vt.)", "big": true, "a": "使娛樂", "pool": ["表達", "揭露", "克服", "實現", "要求；請求", "證明", "創立；建立", "態度"], "tag": "英→中", "exp": "entertain (vt.)　使娛樂", "hint": "中文開頭是「使」"}, {"id": "v31c", "q": "娛樂（n.）", "big": true, "a": "entertainment", "pool": ["intelligence", "request", "failure", "character", "identity", "effort", "career", "appearance"], "tag": "中→英", "exp": "entertainment (n.)　娛樂", "hint": "英文開頭是「e」，共 13 個字母"}, {"id": "v32e", "q": "convey (vt.)", "big": true, "a": "表達", "pool": ["使娛樂", "實現", "克服", "證明", "要求；請求", "揭露", "創立；建立", "事業；職業"], "tag": "英→中", "exp": "convey (vt.)　表達", "hint": "中文開頭是「表」"}, {"id": "v33c", "q": "要求（n.）", "big": true, "a": "request", "pool": ["failure", "identity", "career", "appearance", "effort", "intelligence", "inspiration", "passion"], "tag": "中→英", "exp": "request (n.)　要求", "hint": "英文開頭是「r」，共 7 個字母"}, {"id": "v34e", "q": "request (vt.)", "big": true, "a": "要求；請求", "pool": ["使娛樂", "證明", "揭露", "克服", "表達", "創立；建立", "實現", "熱愛"], "tag": "英→中", "exp": "request (vt.)　要求；請求", "hint": "中文開頭是「要」"}, {"id": "v35c", "q": "熱愛（n.）", "big": true, "a": "passion", "pool": ["entertainment", "inspiration", "effort", "character", "failure", "career", "intelligence", "request"], "tag": "中→英", "exp": "passion (n.)　熱愛", "hint": "英文開頭是「p」，共 7 個字母"}, {"id": "v36e", "q": "establish (vt.)", "big": true, "a": "創立；建立", "pool": ["揭露", "要求；請求", "克服", "實現", "使娛樂", "證明", "表達", "失敗"], "tag": "英→中", "exp": "establish (vt.)　創立；建立", "hint": "中文開頭是「創」"}, {"id": "v37c", "q": "失敗（n.）", "big": true, "a": "failure", "pool": ["attitude", "intelligence", "passion", "career", "inspiration", "entertainment", "identity", "appearance"], "tag": "中→英", "exp": "failure (n.)　失敗", "hint": "英文開頭是「f」，共 7 個字母"}, {"id": "v38e", "q": "overcome (vt.)", "big": true, "a": "克服", "pool": ["揭露", "使娛樂", "要求；請求", "表達", "實現", "創立；建立", "證明", "態度"], "tag": "英→中", "exp": "overcome (vt.)　克服", "hint": "中文開頭是「克」"}, {"id": "v39c", "q": "角色；人物（n.）", "big": true, "a": "character", "pool": ["career", "passion", "attitude", "intelligence", "entertainment", "appearance", "effort", "failure"], "tag": "中→英", "exp": "character (n.)　角色；人物", "hint": "英文開頭是「c」，共 9 個字母"}]}, {"group": "Lesson 2　Wishing Upon a Star: The Walt Disney Story", "name": "Lesson 2-2", "sub": "career … appearance", "short": "L2-2", "cards": [["career (n.)", "事業；職業"], ["inspirational (adj.)", "鼓舞人心的"], ["inspiration (n.)", "鼓舞人心的人事物"], ["intelligence (n.)", "聰明才智"], ["intelligent (adj.)", "聰明的"], ["identity (n.)", "身分"], ["expose (vt.)", "揭露"], ["attitude (n.)", "態度"], ["appearance (n.)", "外表"]], "qs": [{"id": "v40c", "q": "事業；職業（n.）", "big": true, "a": "career", "pool": ["request", "attitude", "identity", "character", "passion", "intelligence", "appearance", "entertainment"], "tag": "中→英", "exp": "career (n.)　事業；職業", "hint": "英文開頭是「c」，共 6 個字母"}, {"id": "v41e", "q": "inspirational (adj.)", "big": true, "a": "鼓舞人心的", "pool": ["聰明的", "證明", "失敗", "要求；請求", "外表", "使娛樂", "熱愛", "實現"], "tag": "英→中", "exp": "inspirational (adj.)　鼓舞人心的", "hint": "中文開頭是「鼓」"}, {"id": "v42c", "q": "鼓舞人心的人事物（n.）", "big": true, "a": "inspiration", "pool": ["passion", "attitude", "request", "appearance", "failure", "identity", "effort", "intelligence"], "tag": "中→英", "exp": "inspiration (n.)　鼓舞人心的人事物", "hint": "英文開頭是「i」，共 11 個字母"}, {"id": "v43e", "q": "intelligence (n.)", "big": true, "a": "聰明才智", "pool": ["娛樂", "外表", "事業；職業", "失敗", "態度", "要求", "角色；人物", "熱愛"], "tag": "英→中", "exp": "intelligence (n.)　聰明才智", "hint": "中文開頭是「聰」"}, {"id": "v44c", "q": "聰明的（adj.）", "big": true, "a": "intelligent", "pool": ["inspirational", "appearance", "passion", "entertain", "attitude", "convey", "overcome", "inspiration"], "tag": "中→英", "exp": "intelligent (adj.)　聰明的", "hint": "英文開頭是「i」，共 11 個字母"}, {"id": "v45e", "q": "identity (n.)", "big": true, "a": "身分", "pool": ["鼓舞人心的人事物", "態度", "娛樂", "熱愛", "外表", "努力", "聰明才智", "事業；職業"], "tag": "英→中", "exp": "identity (n.)　身分", "hint": "中文開頭是「身」"}, {"id": "v46c", "q": "揭露（vt.）", "big": true, "a": "expose", "pool": ["establish", "entertain", "fulfill", "overcome", "prove", "request", "convey", "career"], "tag": "中→英", "exp": "expose (vt.)　揭露", "hint": "英文開頭是「e」，共 6 個字母"}, {"id": "v47e", "q": "attitude (n.)", "big": true, "a": "態度", "pool": ["娛樂", "外表", "事業；職業", "身分", "聰明才智", "角色；人物", "努力", "失敗"], "tag": "英→中", "exp": "attitude (n.)　態度", "hint": "中文開頭是「態」"}, {"id": "v48c", "q": "外表（n.）", "big": true, "a": "appearance", "pool": ["passion", "identity", "career", "effort", "character", "intelligence", "attitude", "request"], "tag": "中→英", "exp": "appearance (n.)　外表", "hint": "英文開頭是「a」，共 10 個字母"}, {"id": "v40e", "q": "career (n.)", "big": true, "a": "事業；職業", "pool": ["失敗", "聰明才智", "態度", "熱愛", "身分", "娛樂", "角色；人物", "外表"], "tag": "英→中", "exp": "career (n.)　事業；職業", "hint": "中文開頭是「事」"}]}, {"group": "Lesson 2　Wishing Upon a Star: The Walt Disney Story", "name": "Lesson 2-3", "sub": "prove … put... into...", "short": "L2-3", "cards": [["prove (vt.)", "證明"], ["effort (n.)", "努力"], ["fulfill (vt.)", "實現"], ["in addition to", "除……之外"], ["in other words", "換句話說"], ["pay off", "有所回報"], ["take... seriously", "認真看待……"], ["in turn", "相應地"], ["put... into...", "投入（時間、心思等）"]], "qs": [{"id": "v49e", "q": "prove (vt.)", "big": true, "a": "證明", "pool": ["克服", "表達", "使娛樂", "實現", "要求；請求", "創立；建立", "揭露", "角色；人物"], "tag": "英→中", "exp": "prove (vt.)　證明", "hint": "中文開頭是「證」"}, {"id": "v50c", "q": "努力（n.）", "big": true, "a": "effort", "pool": ["attitude", "identity", "character", "inspiration", "failure", "request", "career", "entertainment"], "tag": "中→英", "exp": "effort (n.)　努力", "hint": "英文開頭是「e」，共 6 個字母"}, {"id": "v51e", "q": "fulfill (vt.)", "big": true, "a": "實現", "pool": ["要求；請求", "表達", "使娛樂", "創立；建立", "證明", "克服", "揭露", "態度"], "tag": "英→中", "exp": "fulfill (vt.)　實現", "hint": "中文開頭是「實」"}, {"id": "v52c", "q": "除……之外", "big": true, "a": "in addition to", "pool": ["pay off", "put... into...", "in other words", "in turn", "take... seriously", "entertain", "intelligence", "effort"], "tag": "中→英", "exp": "in addition to　除……之外", "hint": "英文開頭是「i」，共 12 個字母"}, {"id": "v53e", "q": "in other words", "big": true, "a": "換句話說", "pool": ["認真看待……", "除……之外", "投入（時間、心思等）", "相應地", "有所回報", "娛樂", "聰明才智", "角色；人物"], "tag": "英→中", "exp": "in other words　換句話說", "hint": "中文開頭是「換」"}, {"id": "v54c", "q": "有所回報", "big": true, "a": "pay off", "pool": ["put... into...", "in turn", "in addition to", "in other words", "take... seriously", "effort", "passion", "convey"], "tag": "中→英", "exp": "pay off　有所回報", "hint": "英文開頭是「p」，共 6 個字母"}, {"id": "v55e", "q": "take... seriously", "big": true, "a": "認真看待……", "pool": ["投入（時間、心思等）", "相應地", "換句話說", "有所回報", "除……之外", "外表", "實現", "努力"], "tag": "英→中", "exp": "take... seriously　認真看待……", "hint": "中文開頭是「認」"}, {"id": "v56c", "q": "相應地", "big": true, "a": "in turn", "pool": ["pay off", "in addition to", "take... seriously", "in other words", "put... into...", "prove", "entertainment", "career"], "tag": "中→英", "exp": "in turn　相應地", "hint": "英文開頭是「i」，共 6 個字母"}, {"id": "v57e", "q": "put... into...", "big": true, "a": "投入（時間、心思等）", "pool": ["有所回報", "認真看待……", "除……之外", "換句話說", "相應地", "努力", "克服", "角色；人物"], "tag": "英→中", "exp": "put... into...　投入（時間、心思等）", "hint": "中文開頭是「投」"}, {"id": "v49c", "q": "證明（vt.）", "big": true, "a": "prove", "pool": ["convey", "request", "entertain", "establish", "expose", "overcome", "fulfill", "identity"], "tag": "中→英", "exp": "prove (vt.)　證明", "hint": "英文開頭是「p」，共 5 個字母"}]}, {"group": "Lesson 3　Let Toys Be Toys", "name": "Lesson 3-1", "sub": "normal … physical", "short": "L3-1", "cards": [["normal (adj.)", "平常的；一般的"], ["department (n.)", "部門"], ["reflect (vt.)", "反映；顯示"], ["gender (n.)", "性別"], ["separate (vt.)", "（使）分開"], ["display (vt.)", "陳列"], ["display (n.)", "展示"], ["potential (adj.)", "潛在的"], ["potential (n.)", "潛力；可能性"], ["physical (adj.)", "身體的"]], "qs": [{"id": "v58e", "q": "normal (adj.)", "big": true, "a": "平常的；一般的", "pool": ["潛在的", "身體的", "負面的", "貼標籤", "限制", "性別", "反映；顯示", "標籤"], "tag": "英→中", "exp": "normal (adj.)　平常的；一般的", "hint": "中文開頭是「平」"}, {"id": "v59c", "q": "部門（n.）", "big": true, "a": "department", "pool": ["aim", "display", "effect", "organization", "opportunity", "label", "gender", "potential"], "tag": "中→英", "exp": "department (n.)　部門", "hint": "英文開頭是「d」，共 10 個字母"}, {"id": "v60e", "q": "reflect (vt.)", "big": true, "a": "反映；顯示", "pool": ["促進；宣傳", "減少", "限制", "陳列", "（使）分開", "貼標籤", "組織；安排", "負面的"], "tag": "英→中", "exp": "reflect (vt.)　反映；顯示", "hint": "中文開頭是「反」"}, {"id": "v61c", "q": "性別（n.）", "big": true, "a": "gender", "pool": ["display", "label", "department", "effect", "aim", "organization", "opportunity", "limit"], "tag": "中→英", "exp": "gender (n.)　性別", "hint": "英文開頭是「g」，共 6 個字母"}, {"id": "v62e", "q": "separate (vt.)", "big": true, "a": "（使）分開", "pool": ["陳列", "組織；安排", "限制", "促進；宣傳", "減少", "反映；顯示", "貼標籤", "目標"], "tag": "英→中", "exp": "separate (vt.)　（使）分開", "hint": "中文開頭是「（」"}, {"id": "v63c", "q": "陳列（vt.）", "big": true, "a": "display", "pool": ["limit", "label", "promote", "reflect", "reduce", "separate", "organize", "department"], "tag": "中→英", "exp": "display (vt.)　陳列", "hint": "英文開頭是「d」，共 7 個字母"}, {"id": "v64e", "q": "display (n.)", "big": true, "a": "展示", "pool": ["部門", "目標", "標籤", "性別", "影響", "組織；機構", "機會", "潛力；可能性"], "tag": "英→中", "exp": "display (n.)　展示", "hint": "中文開頭是「展」"}, {"id": "v65c", "q": "潛在的（adj.）", "big": true, "a": "potential", "pool": ["physical", "normal", "negative", "limit", "organization", "gender", "aim", "label"], "tag": "中→英", "exp": "potential (adj.)　潛在的", "hint": "英文開頭是「p」，共 9 個字母"}, {"id": "v66e", "q": "potential (n.)", "big": true, "a": "潛力；可能性", "pool": ["機會", "組織；機構", "目標", "展示", "部門", "影響", "標籤", "平常的；一般的"], "tag": "英→中", "exp": "potential (n.)　潛力；可能性", "hint": "中文開頭是「潛」"}, {"id": "v67c", "q": "身體的（adj.）", "big": true, "a": "physical", "pool": ["potential", "negative", "normal", "limit", "effect", "opportunity", "reflect", "reduce"], "tag": "中→英", "exp": "physical (adj.)　身體的", "hint": "英文開頭是「p」，共 8 個字母"}]}, {"group": "Lesson 3　Let Toys Be Toys", "name": "Lesson 3-2", "sub": "limit … label", "short": "L3-2", "cards": [["limit (vt.)", "限制"], ["opportunity (n.)", "機會"], ["negative (adj.)", "負面的"], ["effect (n.)", "影響"], ["organization (n.)", "組織；機構"], ["organize (vt.)", "組織；安排"], ["promote (vt.)", "促進；宣傳"], ["aim (vt. / vi.)", "力求達到"], ["aim (n.)", "目標"], ["label (vt.)", "貼標籤"]], "qs": [{"id": "v68c", "q": "限制（vt.）", "big": true, "a": "limit", "pool": ["promote", "label", "display", "organize", "reflect", "reduce", "separate", "effect"], "tag": "中→英", "exp": "limit (vt.)　限制", "hint": "英文開頭是「l」，共 5 個字母"}, {"id": "v69e", "q": "opportunity (n.)", "big": true, "a": "機會", "pool": ["標籤", "潛力；可能性", "性別", "目標", "部門", "展示", "影響", "潛在的"], "tag": "英→中", "exp": "opportunity (n.)　機會", "hint": "中文開頭是「機」"}, {"id": "v70c", "q": "負面的（adj.）", "big": true, "a": "negative", "pool": ["physical", "potential", "normal", "promote", "organization", "gender", "limit", "aim"], "tag": "中→英", "exp": "negative (adj.)　負面的", "hint": "英文開頭是「n」，共 8 個字母"}, {"id": "v71e", "q": "effect (n.)", "big": true, "a": "影響", "pool": ["組織；機構", "性別", "部門", "標籤", "潛力；可能性", "展示", "機會", "目標"], "tag": "英→中", "exp": "effect (n.)　影響", "hint": "中文開頭是「影」"}, {"id": "v72c", "q": "組織；機構（n.）", "big": true, "a": "organization", "pool": ["display", "gender", "potential", "department", "aim", "effect", "label", "admit"], "tag": "中→英", "exp": "organization (n.)　組織；機構", "hint": "英文開頭是「o」，共 12 個字母"}, {"id": "v73e", "q": "organize (vt.)", "big": true, "a": "組織；安排", "pool": ["促進；宣傳", "減少", "陳列", "限制", "（使）分開", "反映；顯示", "貼標籤", "潛力；可能性"], "tag": "英→中", "exp": "organize (vt.)　組織；安排", "hint": "中文開頭是「組」"}, {"id": "v74c", "q": "促進；宣傳（vt.）", "big": true, "a": "promote", "pool": ["limit", "organize", "reflect", "label", "separate", "display", "reduce", "opportunity"], "tag": "中→英", "exp": "promote (vt.)　促進；宣傳", "hint": "英文開頭是「p」，共 7 個字母"}, {"id": "v75e", "q": "aim (vt. / vi.)", "big": true, "a": "力求達到", "pool": ["承認", "組織；安排", "展示", "影響", "限制", "減少", "性別", "潛在的"], "tag": "英→中", "exp": "aim (vt. / vi.)　力求達到", "hint": "中文開頭是「力」"}, {"id": "v76c", "q": "目標（n.）", "big": true, "a": "aim", "pool": ["department", "display", "gender", "organization", "opportunity", "potential", "effect", "admit"], "tag": "中→英", "exp": "aim (n.)　目標", "hint": "英文開頭是「a」，共 3 個字母"}, {"id": "v77e", "q": "label (vt.)", "big": true, "a": "貼標籤", "pool": ["組織；安排", "（使）分開", "限制", "反映；顯示", "陳列", "促進；宣傳", "減少", "力求達到"], "tag": "英→中", "exp": "label (vt.)　貼標籤", "hint": "中文開頭是「貼」"}]}, {"group": "Lesson 3　Let Toys Be Toys", "name": "Lesson 3-3", "sub": "label … be / have a long way to go", "short": "L3-3", "cards": [["label (n.)", "標籤"], ["admit (vt. / vi.)", "承認"], ["reduce (vt.)", "減少"], ["based on", "（以某事）為基礎"], ["go along with", "贊同"], ["after all", "畢竟"], ["care about", "在乎；關心"], ["make a fresh start", "重新開始"], ["put an end to", "終止"], ["be / have a long way to go", "很長的路要走"]], "qs": [{"id": "v78e", "q": "label (n.)", "big": true, "a": "標籤", "pool": ["部門", "組織；機構", "影響", "機會", "展示", "性別", "潛力；可能性", "負面的"], "tag": "英→中", "exp": "label (n.)　標籤", "hint": "中文開頭是「標」"}, {"id": "v79c", "q": "承認（vt. / vi.）", "big": true, "a": "admit", "pool": ["aim", "potential", "physical", "display", "effect", "reduce", "reflect", "separate"], "tag": "中→英", "exp": "admit (vt. / vi.)　承認", "hint": "英文開頭是「a」，共 5 個字母"}, {"id": "v80e", "q": "reduce (vt.)", "big": true, "a": "減少", "pool": ["反映；顯示", "陳列", "組織；安排", "促進；宣傳", "限制", "貼標籤", "（使）分開", "性別"], "tag": "英→中", "exp": "reduce (vt.)　減少", "hint": "中文開頭是「減」"}, {"id": "v81c", "q": "（以某事）為基礎", "big": true, "a": "based on", "pool": ["after all", "be / have a long way to go", "go along with", "put an end to", "care about", "make a fresh start", "aim", "physical"], "tag": "中→英", "exp": "based on　（以某事）為基礎", "hint": "英文開頭是「b」，共 7 個字母"}, {"id": "v82e", "q": "go along with", "big": true, "a": "贊同", "pool": ["重新開始", "畢竟", "終止", "在乎；關心", "很長的路要走", "（以某事）為基礎", "貼標籤", "身體的"], "tag": "英→中", "exp": "go along with　贊同", "hint": "中文開頭是「贊」"}, {"id": "v83c", "q": "畢竟", "big": true, "a": "after all", "pool": ["go along with", "based on", "be / have a long way to go", "put an end to", "care about", "make a fresh start", "normal", "promote"], "tag": "中→英", "exp": "after all　畢竟", "hint": "英文開頭是「a」，共 8 個字母"}, {"id": "v84e", "q": "care about", "big": true, "a": "在乎；關心", "pool": ["終止", "（以某事）為基礎", "畢竟", "贊同", "重新開始", "很長的路要走", "貼標籤", "力求達到"], "tag": "英→中", "exp": "care about　在乎；關心", "hint": "中文開頭是「在」"}, {"id": "v85c", "q": "重新開始", "big": true, "a": "make a fresh start", "pool": ["go along with", "be / have a long way to go", "care about", "put an end to", "based on", "after all", "label", "potential"], "tag": "中→英", "exp": "make a fresh start　重新開始", "hint": "英文開頭是「m」，共 15 個字母"}, {"id": "v86e", "q": "put an end to", "big": true, "a": "終止", "pool": ["（以某事）為基礎", "贊同", "在乎；關心", "很長的路要走", "重新開始", "畢竟", "減少", "目標"], "tag": "英→中", "exp": "put an end to　終止", "hint": "中文開頭是「終」"}, {"id": "v87c", "q": "很長的路要走", "big": true, "a": "be / have a long way to go", "pool": ["go along with", "based on", "care about", "make a fresh start", "put an end to", "after all", "negative", "limit"], "tag": "中→英", "exp": "be / have a long way to go　很長的路要走", "hint": "英文開頭是「b」，共 19 個字母"}]}, {"group": "Lesson 4　Ban-Doh: The Most Authentic Taiwanese Eating Experience", "name": "Lesson 4-1", "sub": "authentic … vehicle", "short": "L4-1", "cards": [["authentic (adj.)", "道地的；真正的"], ["exchange (n.)", "交換"], ["exchange (vt.)", "交換"], ["program (n.)", "計畫"], ["highlight (n.)", "亮點"], ["highlight (vt.)", "強調"], ["cheerful (adj.)", "興高采烈的"], ["occupy (vt.)", "占據"], ["occupation (n.)", "職業"], ["vehicle (n.)", "車輛"]], "qs": [{"id": "v88e", "q": "authentic (adj.)", "big": true, "a": "道地的；真正的", "pool": ["好奇的", "興高采烈的", "交換", "協助", "車輛", "職業", "占據", "精神"], "tag": "英→中", "exp": "authentic (adj.)　道地的；真正的", "hint": "中文開頭是「道」"}, {"id": "v89c", "q": "交換（n.）", "big": true, "a": "exchange", "pool": ["highlight", "assistant", "aspect", "event", "program", "occupation", "pedestrian", "neighborhood"], "tag": "中→英", "exp": "exchange (n.)　交換", "hint": "英文開頭是「e」，共 8 個字母"}, {"id": "v90e", "q": "exchange (vt.)", "big": true, "a": "交換", "pool": ["占據", "協助", "強調", "安排", "解釋", "精神", "好奇的", "亮點"], "tag": "英→中", "exp": "exchange (vt.)　交換", "hint": "中文開頭是「交」"}, {"id": "v91c", "q": "計畫（n.）", "big": true, "a": "program", "pool": ["pedestrian", "neighborhood", "aspect", "event", "spirit", "highlight", "occupation", "assistant"], "tag": "中→英", "exp": "program (n.)　計畫", "hint": "英文開頭是「p」，共 7 個字母"}, {"id": "v92e", "q": "highlight (n.)", "big": true, "a": "亮點", "pool": ["行人", "交換", "方面", "精神", "盛事", "助手；助理", "計畫", "車輛"], "tag": "英→中", "exp": "highlight (n.)　亮點", "hint": "中文開頭是「亮」"}, {"id": "v93c", "q": "強調（vt.）", "big": true, "a": "highlight", "pool": ["occupy", "exchange", "arrange", "assist", "explain", "assistant", "authentic", "vehicle"], "tag": "中→英", "exp": "highlight (vt.)　強調", "hint": "英文開頭是「h」，共 9 個字母"}, {"id": "v94e", "q": "cheerful (adj.)", "big": true, "a": "興高采烈的", "pool": ["好奇的", "道地的；真正的", "交換", "安排", "亮點", "行人", "占據"], "tag": "英→中", "exp": "cheerful (adj.)　興高采烈的", "hint": "中文開頭是「興」"}, {"id": "v95c", "q": "占據（vt.）", "big": true, "a": "occupy", "pool": ["highlight", "explain", "arrange", "assist", "exchange", "assistant", "vehicle", "pedestrian"], "tag": "中→英", "exp": "occupy (vt.)　占據", "hint": "英文開頭是「o」，共 6 個字母"}, {"id": "v96e", "q": "occupation (n.)", "big": true, "a": "職業", "pool": ["盛事", "方面", "計畫", "車輛", "亮點", "行人", "精神", "鄰近地區"], "tag": "英→中", "exp": "occupation (n.)　職業", "hint": "中文開頭是「職」"}, {"id": "v97c", "q": "車輛（n.）", "big": true, "a": "vehicle", "pool": ["event", "spirit", "pedestrian", "aspect", "program", "exchange", "neighborhood", "occupation"], "tag": "中→英", "exp": "vehicle (n.)　車輛", "hint": "英文開頭是「v」，共 7 個字母"}]}, {"group": "Lesson 4　Ban-Doh: The Most Authentic Taiwanese Eating Experience", "name": "Lesson 4-2", "sub": "pedestrian … aspect", "short": "L4-2", "cards": [["pedestrian (n.)", "行人"], ["assistant (n.)", "助手；助理"], ["assist (vt.)", "協助"], ["curious (adj.)", "好奇的"], ["explain (vt.)", "解釋"], ["originate (vi.)", "起源於"], ["event (n.)", "盛事"], ["neighborhood (n.)", "鄰近地區"], ["arrange (vt.)", "安排"], ["aspect (n.)", "方面"]], "qs": [{"id": "v98c", "q": "行人（n.）", "big": true, "a": "pedestrian", "pool": ["exchange", "highlight", "program", "occupation", "neighborhood", "spirit", "event", "vehicle"], "tag": "中→英", "exp": "pedestrian (n.)　行人", "hint": "英文開頭是「p」，共 10 個字母"}, {"id": "v99e", "q": "assistant (n.)", "big": true, "a": "助手；助理", "pool": ["計畫", "精神", "職業", "方面", "行人", "亮點", "交換", "盛事"], "tag": "英→中", "exp": "assistant (n.)　助手；助理", "hint": "中文開頭是「助」"}, {"id": "v100c", "q": "協助（vt.）", "big": true, "a": "assist", "pool": ["highlight", "arrange", "exchange", "occupy", "explain", "remain", "neighborhood", "vehicle"], "tag": "中→英", "exp": "assist (vt.)　協助", "hint": "英文開頭是「a」，共 6 個字母"}, {"id": "v101e", "q": "curious (adj.)", "big": true, "a": "好奇的", "pool": ["道地的；真正的", "興高采烈的", "聚集", "繼續存在；保持", "助手；助理", "職業", "占據", "強調"], "tag": "英→中", "exp": "curious (adj.)　好奇的", "hint": "中文開頭是「好」"}, {"id": "v102c", "q": "解釋（vt.）", "big": true, "a": "explain", "pool": ["assist", "exchange", "occupy", "arrange", "highlight", "spirit", "cheerful", "pedestrian"], "tag": "中→英", "exp": "explain (vt.)　解釋", "hint": "英文開頭是「e」，共 7 個字母"}, {"id": "v103e", "q": "originate (vi.)", "big": true, "a": "起源於", "pool": ["繼續存在；保持", "占據", "好奇的", "行人", "亮點", "方面", "強調", "道地的；真正的"], "tag": "英→中", "exp": "originate (vi.)　起源於", "hint": "中文開頭是「起」"}, {"id": "v104c", "q": "盛事（n.）", "big": true, "a": "event", "pool": ["vehicle", "neighborhood", "highlight", "exchange", "assistant", "program", "pedestrian", "aspect"], "tag": "中→英", "exp": "event (n.)　盛事", "hint": "英文開頭是「e」，共 5 個字母"}, {"id": "v105e", "q": "neighborhood (n.)", "big": true, "a": "鄰近地區", "pool": ["助手；助理", "精神", "方面", "行人", "車輛", "交換", "職業", "盛事"], "tag": "英→中", "exp": "neighborhood (n.)　鄰近地區", "hint": "中文開頭是「鄰」"}, {"id": "v106c", "q": "安排（vt.）", "big": true, "a": "arrange", "pool": ["assist", "exchange", "occupy", "explain", "highlight", "spirit", "gather", "occupation"], "tag": "中→英", "exp": "arrange (vt.)　安排", "hint": "英文開頭是「a」，共 7 個字母"}, {"id": "v107e", "q": "aspect (n.)", "big": true, "a": "方面", "pool": ["精神", "亮點", "行人", "計畫", "鄰近地區", "車輛", "盛事", "職業"], "tag": "英→中", "exp": "aspect (n.)　方面", "hint": "中文開頭是「方」"}]}, {"group": "Lesson 4　Ban-Doh: The Most Authentic Taiwanese Eating Experience", "name": "Lesson 4-3", "sub": "spirit … hand out", "short": "L4-3", "cards": [["spirit (n.)", "精神"], ["gather (vi. / vt.)", "聚集"], ["remain (vi.)", "繼續存在；保持"], ["take part in", "參加"], ["open one’s eyes", "令某人大開眼界"], ["take place", "舉行；發生"], ["put up", "搭建"], ["come about", "產生"], ["hand out", "分發"]], "qs": [{"id": "v108e", "q": "spirit (n.)", "big": true, "a": "精神", "pool": ["助手；助理", "車輛", "職業", "行人", "方面", "鄰近地區", "亮點", "盛事"], "tag": "英→中", "exp": "spirit (n.)　精神", "hint": "中文開頭是「精」"}, {"id": "v109c", "q": "聚集（vi. / vt.）", "big": true, "a": "gather", "pool": ["occupy", "aspect", "event", "cheerful", "pedestrian", "exchange", "remain", "program"], "tag": "中→英", "exp": "gather (vi. / vt.)　聚集", "hint": "英文開頭是「g」，共 6 個字母"}, {"id": "v110e", "q": "remain (vi.)", "big": true, "a": "繼續存在；保持", "pool": ["起源於", "道地的；真正的", "占據", "方面", "行人", "安排", "交換", "計畫"], "tag": "英→中", "exp": "remain (vi.)　繼續存在；保持", "hint": "中文開頭是「繼」"}, {"id": "v111c", "q": "參加", "big": true, "a": "take part in", "pool": ["hand out", "open one’s eyes", "come about", "put up", "highlight", "exchange", "arrange"], "tag": "中→英", "exp": "take part in　參加", "hint": "英文開頭是「t」，共 10 個字母"}, {"id": "v112e", "q": "open one’s eyes", "big": true, "a": "令某人大開眼界", "pool": ["搭建", "產生", "舉行；發生", "分發", "參加", "好奇的", "精神", "安排"], "tag": "英→中", "exp": "open one’s eyes　令某人大開眼界", "hint": "中文開頭是「令」"}, {"id": "v113c", "q": "舉行；發生", "big": true, "a": "take place", "pool": ["open one’s eyes", "put up", "aspect", "authentic", "spirit", "occupy", "highlight", "vehicle"], "tag": "中→英", "exp": "take place　舉行；發生", "hint": "英文開頭是「t」，共 9 個字母"}, {"id": "v114e", "q": "put up", "big": true, "a": "搭建", "pool": ["產生", "分發", "舉行；發生", "參加", "令某人大開眼界", "協助", "好奇的", "安排"], "tag": "英→中", "exp": "put up　搭建", "hint": "中文開頭是「搭」"}, {"id": "v115c", "q": "產生", "big": true, "a": "come about", "pool": ["put up", "take part in", "hand out", "open one’s eyes", "aspect", "assist", "exchange", "spirit"], "tag": "中→英", "exp": "come about　產生", "hint": "英文開頭是「c」，共 9 個字母"}, {"id": "v116e", "q": "hand out", "big": true, "a": "分發", "pool": ["參加", "產生", "搭建", "令某人大開眼界", "解釋", "亮點", "繼續存在；保持", "占據"], "tag": "英→中", "exp": "hand out　分發", "hint": "中文開頭是「分」"}, {"id": "v108c", "q": "精神（n.）", "big": true, "a": "spirit", "pool": ["assistant", "pedestrian", "program", "neighborhood", "exchange", "highlight", "occupation", "aspect"], "tag": "中→英", "exp": "spirit (n.)　精神", "hint": "英文開頭是「s」，共 6 個字母"}]}, {"group": "Lesson 5　I No Longer Mind the Gap", "name": "Lesson 5-1", "sub": "gap … elegant", "short": "L5-1", "cards": [["gap (n.)", "間隙"], ["announcement (n.)", "通知；公告"], ["announce (vt.)", "公告；宣布"], ["echo (vi.)", "發出回聲；迴盪"], ["echo (n.)", "回音"], ["passenger (n.)", "乘客"], ["rush (vi.)", "趕緊"], ["rush (n.)", "匆忙"], ["elegantly (adv.)", "典雅地；優美地"], ["elegant (adj.)", "典雅的；優美的"]], "qs": [{"id": "v117e", "q": "gap (n.)", "big": true, "a": "間隙", "pool": ["回音", "系統", "驚訝", "匆忙", "感激", "通知；公告", "乘客", "情緒激動的"], "tag": "英→中", "exp": "gap (n.)　間隙", "hint": "中文開頭是「間」"}, {"id": "v118c", "q": "通知；公告（n.）", "big": true, "a": "announcement", "pool": ["gratitude", "system", "wonder", "echo", "passenger", "rush", "gap", "grateful"], "tag": "中→英", "exp": "announcement (n.)　通知；公告", "hint": "英文開頭是「a」，共 12 個字母"}, {"id": "v119e", "q": "announce (vt.)", "big": true, "a": "公告；宣布", "pool": ["取代；代替", "想知道", "煩擾；打擾", "趕緊", "感激的", "匆忙", "回音", "發出回聲；迴盪"], "tag": "英→中", "exp": "announce (vt.)　公告；宣布", "hint": "中文開頭是「公」"}, {"id": "v120c", "q": "發出回聲；迴盪（vi.）", "big": true, "a": "echo", "pool": ["disappear", "rush", "elegant", "announcement", "precious", "passenger", "elegantly", "system"], "tag": "中→英", "exp": "echo (vi.)　發出回聲；迴盪", "hint": "英文開頭是「e」，共 4 個字母"}, {"id": "v121e", "q": "echo (n.)", "big": true, "a": "回音", "pool": ["驚訝", "間隙", "匆忙", "感激", "系統", "乘客", "通知；公告", "趕緊"], "tag": "英→中", "exp": "echo (n.)　回音", "hint": "中文開頭是「回」"}, {"id": "v122c", "q": "乘客（n.）", "big": true, "a": "passenger", "pool": ["rush", "wonder", "gratitude", "system", "echo", "gap", "announcement", "warn"], "tag": "中→英", "exp": "passenger (n.)　乘客", "hint": "英文開頭是「p」，共 9 個字母"}, {"id": "v123e", "q": "rush (vi.)", "big": true, "a": "趕緊", "pool": ["發出回聲；迴盪", "消失", "情緒激動的", "典雅地；優美地", "珍貴的", "間隙", "乘客", "感激的"], "tag": "英→中", "exp": "rush (vi.)　趕緊", "hint": "中文開頭是「趕」"}, {"id": "v124c", "q": "匆忙（n.）", "big": true, "a": "rush", "pool": ["system", "echo", "gap", "wonder", "gratitude", "announcement", "passenger", "digital"], "tag": "中→英", "exp": "rush (n.)　匆忙", "hint": "英文開頭是「r」，共 4 個字母"}, {"id": "v125e", "q": "elegantly (adv.)", "big": true, "a": "典雅地；優美地", "pool": ["稍微", "匆忙", "珍貴的", "公告；宣布", "發出回聲；迴盪", "感激", "先前的；以往的", "想知道"], "tag": "英→中", "exp": "elegantly (adv.)　典雅地；優美地", "hint": "中文開頭是「典」"}, {"id": "v126c", "q": "典雅的；優美的（adj.）", "big": true, "a": "elegant", "pool": ["precious", "emotional", "previous", "grateful", "digital", "gratitude", "replace", "wonder"], "tag": "中→英", "exp": "elegant (adj.)　典雅的；優美的", "hint": "英文開頭是「e」，共 7 個字母"}]}, {"group": "Lesson 5　I No Longer Mind the Gap", "name": "Lesson 5-2", "sub": "bother … wonder", "short": "L5-2", "cards": [["bother (vt.)", "煩擾；打擾"], ["slightly (adv.)", "稍微"], ["emotional (adj.)", "情緒激動的"], ["previous (adj.)", "先前的；以往的"], ["warn (vt. / vi.)", "警告；提醒注意"], ["replace (vt.)", "取代；代替"], ["system (n.)", "系統"], ["disappear (vi.)", "消失"], ["wonder (n.)", "驚訝"], ["wonder (vt.)", "想知道"]], "qs": [{"id": "v127c", "q": "煩擾；打擾（vt.）", "big": true, "a": "bother", "pool": ["replace", "announce", "wonder", "elegant", "precious", "system", "rush"], "tag": "中→英", "exp": "bother (vt.)　煩擾；打擾", "hint": "英文開頭是「b」，共 6 個字母"}, {"id": "v128e", "q": "slightly (adv.)", "big": true, "a": "稍微", "pool": ["典雅地；優美地", "感激的", "系統", "驚訝", "煩擾；打擾", "數位的", "珍貴的", "趕緊"], "tag": "英→中", "exp": "slightly (adv.)　稍微", "hint": "中文開頭是「稍」"}, {"id": "v129c", "q": "情緒激動的（adj.）", "big": true, "a": "emotional", "pool": ["elegant", "precious", "digital", "previous", "slightly", "wonder", "gap", "rush"], "tag": "中→英", "exp": "emotional (adj.)　情緒激動的", "hint": "英文開頭是「e」，共 9 個字母"}, {"id": "v130e", "q": "previous (adj.)", "big": true, "a": "先前的；以往的", "pool": ["情緒激動的", "感激的", "典雅的；優美的", "數位的", "珍貴的", "間隙", "感激", "發出回聲；迴盪"], "tag": "英→中", "exp": "previous (adj.)　先前的；以往的", "hint": "中文開頭是「先」"}, {"id": "v131c", "q": "警告；提醒注意（vt. / vi.）", "big": true, "a": "warn", "pool": ["rush", "wonder", "previous", "gratitude", "digital", "echo", "emotional", "passenger"], "tag": "中→英", "exp": "warn (vt. / vi.)　警告；提醒注意", "hint": "英文開頭是「w」，共 4 個字母"}, {"id": "v132e", "q": "replace (vt.)", "big": true, "a": "取代；代替", "pool": ["煩擾；打擾", "想知道", "公告；宣布", "先前的；以往的", "情緒激動的", "趕緊", "回音", "乘客"], "tag": "英→中", "exp": "replace (vt.)　取代；代替", "hint": "中文開頭是「取」"}, {"id": "v133c", "q": "系統（n.）", "big": true, "a": "system", "pool": ["gap", "echo", "passenger", "rush", "gratitude", "wonder", "announcement"], "tag": "中→英", "exp": "system (n.)　系統", "hint": "英文開頭是「s」，共 6 個字母"}, {"id": "v134e", "q": "disappear (vi.)", "big": true, "a": "消失", "pool": ["趕緊", "發出回聲；迴盪", "先前的；以往的", "乘客", "回音", "匆忙", "典雅地；優美地", "驚訝"], "tag": "英→中", "exp": "disappear (vi.)　消失", "hint": "中文開頭是「消」"}, {"id": "v135c", "q": "驚訝（n.）", "big": true, "a": "wonder", "pool": ["rush", "system", "announcement", "passenger", "gratitude", "echo", "gap"], "tag": "中→英", "exp": "wonder (n.)　驚訝", "hint": "英文開頭是「w」，共 6 個字母"}, {"id": "v136e", "q": "wonder (vt.)", "big": true, "a": "想知道", "pool": ["煩擾；打擾", "公告；宣布", "取代；代替", "典雅的；優美的", "數位的", "匆忙", "趕緊", "間隙"], "tag": "英→中", "exp": "wonder (vt.)　想知道", "hint": "中文開頭是「想」"}]}, {"group": "Lesson 5　I No Longer Mind the Gap", "name": "Lesson 5-3", "sub": "digital … get on", "short": "L5-3", "cards": [["digital (adj.)", "數位的"], ["gratitude (n.)", "感激"], ["grateful (adj.)", "感激的"], ["precious (adj.)", "珍貴的"], ["look up", "抬頭看"], ["get off", "下（公車、火車、飛機等）"], ["make one’s way to...", "前往"], ["go on", "繼續；持續"], ["get over", "克服"], ["get on", "上（公車、火車、飛機等）"]], "qs": [{"id": "v137e", "q": "digital (adj.)", "big": true, "a": "數位的", "pool": ["典雅的；優美的", "先前的；以往的", "珍貴的", "感激的", "情緒激動的", "匆忙", "煩擾；打擾", "驚訝"], "tag": "英→中", "exp": "digital (adj.)　數位的", "hint": "中文開頭是「數」"}, {"id": "v138c", "q": "感激（n.）", "big": true, "a": "gratitude", "pool": ["announcement", "passenger", "system", "wonder", "echo", "gap", "rush", "digital"], "tag": "中→英", "exp": "gratitude (n.)　感激", "hint": "英文開頭是「g」，共 9 個字母"}, {"id": "v139e", "q": "grateful (adj.)", "big": true, "a": "感激的", "pool": ["數位的", "先前的；以往的", "典雅的；優美的", "珍貴的", "想知道", "回音", "通知；公告", "匆忙"], "tag": "英→中", "exp": "grateful (adj.)　感激的", "hint": "中文開頭是「感」"}, {"id": "v140c", "q": "珍貴的（adj.）", "big": true, "a": "precious", "pool": ["previous", "digital", "grateful", "emotional", "elegant", "announcement", "disappear", "warn"], "tag": "中→英", "exp": "precious (adj.)　珍貴的", "hint": "英文開頭是「p」，共 8 個字母"}, {"id": "v141e", "q": "look up", "big": true, "a": "抬頭看", "pool": ["上（公車、火車、飛機等）", "克服", "前往", "下（公車、火車、飛機等）", "繼續；持續", "稍微", "感激的", "數位的"], "tag": "英→中", "exp": "look up　抬頭看", "hint": "中文開頭是「抬」"}, {"id": "v142c", "q": "下（公車、火車、飛機等）", "big": true, "a": "get off", "pool": ["go on", "look up", "make one’s way to...", "grateful", "emotional", "slightly", "gap", "elegant"], "tag": "中→英", "exp": "get off　下（公車、火車、飛機等）", "hint": "英文開頭是「g」，共 6 個字母"}, {"id": "v143e", "q": "make one’s way to...", "big": true, "a": "前往", "pool": ["下（公車、火車、飛機等）", "克服", "繼續；持續", "抬頭看", "上（公車、火車、飛機等）", "發出回聲；迴盪", "想知道", "感激"], "tag": "英→中", "exp": "make one’s way to...　前往", "hint": "中文開頭是「前」"}, {"id": "v144c", "q": "繼續；持續", "big": true, "a": "go on", "pool": ["get on", "look up", "get over", "get off", "make one’s way to...", "system", "rush"], "tag": "中→英", "exp": "go on　繼續；持續", "hint": "英文開頭是「g」，共 4 個字母"}, {"id": "v145e", "q": "get over", "big": true, "a": "克服", "pool": ["繼續；持續", "抬頭看", "前往", "乘客", "匆忙", "通知；公告", "消失", "稍微"], "tag": "英→中", "exp": "get over　克服", "hint": "中文開頭是「克」"}, {"id": "v146c", "q": "上（公車、火車、飛機等）", "big": true, "a": "get on", "pool": ["go on", "look up", "make one’s way to...", "disappear", "grateful", "rush", "digital"], "tag": "中→英", "exp": "get on　上（公車、火車、飛機等）", "hint": "英文開頭是「g」，共 5 個字母"}]}, {"group": "Lesson 6　Having Fun with Change", "name": "Lesson 6-1", "sub": "behavior … experiment", "short": "L6-1", "cards": [["behavior (n.)", "行為"], ["behave (vi.)", "行為舉止"], ["signal (n.)", "信號"], ["accident (n.)", "意外"], ["improve (vt. / vi.)", "改善"], ["improvement (n.)", "改善；改進"], ["safety (n.)", "安全"], ["perform (vt.)", "表演"], ["performance (n.)", "表演；表現"], ["experiment (n.)", "實驗"]], "qs": [{"id": "v147e", "q": "behavior (n.)", "big": true, "a": "行為", "pool": ["實驗", "信號", "電扶梯", "動機", "目標", "（激起靈感、活力等之）火花", "意外", "活動"], "tag": "英→中", "exp": "behavior (n.)　行為", "hint": "中文開頭是「行」"}, {"id": "v148c", "q": "行為舉止（vi.）", "big": true, "a": "behave", "pool": ["appeal", "escalator", "performance", "perform", "motivation", "positive", "appealing", "experiment"], "tag": "中→英", "exp": "behave (vi.)　行為舉止", "hint": "英文開頭是「b」，共 6 個字母"}, {"id": "v149e", "q": "signal (n.)", "big": true, "a": "信號", "pool": ["表演；表現", "（激起靈感、活力等之）火花", "地鐵", "安全", "目標", "行為", "改善；改進", "電扶梯"], "tag": "英→中", "exp": "signal (n.)　信號", "hint": "中文開頭是「信」"}, {"id": "v150c", "q": "意外（n.）", "big": true, "a": "accident", "pool": ["subway", "goal", "motivation", "activity", "safety", "signal", "spark", "experiment"], "tag": "中→英", "exp": "accident (n.)　意外", "hint": "英文開頭是「a」，共 8 個字母"}, {"id": "v151e", "q": "improve (vt. / vi.)", "big": true, "a": "改善", "pool": ["電扶梯", "激勵", "普通的", "行為", "地鐵", "表演", "執行；實施", "安全"], "tag": "英→中", "exp": "improve (vt. / vi.)　改善", "hint": "中文開頭是「改」"}, {"id": "v152c", "q": "改善；改進（n.）", "big": true, "a": "improvement", "pool": ["behavior", "goal", "signal", "experiment", "spark", "escalator", "accident", "activity"], "tag": "中→英", "exp": "improvement (n.)　改善；改進", "hint": "英文開頭是「i」，共 11 個字母"}, {"id": "v153e", "q": "safety (n.)", "big": true, "a": "安全", "pool": ["表演；表現", "信號", "活動", "地鐵", "實驗", "（激起靈感、活力等之）火花", "動機", "意外"], "tag": "英→中", "exp": "safety (n.)　安全", "hint": "中文開頭是「安」"}, {"id": "v154c", "q": "表演（vt.）", "big": true, "a": "perform", "pool": ["conduct", "motivate", "goal", "appealing", "enormous", "positive", "behave", "giant"], "tag": "中→英", "exp": "perform (vt.)　表演", "hint": "英文開頭是「p」，共 7 個字母"}, {"id": "v155e", "q": "performance (n.)", "big": true, "a": "表演；表現", "pool": ["地鐵", "信號", "目標", "實驗", "意外", "電扶梯", "行為", "活動"], "tag": "英→中", "exp": "performance (n.)　表演；表現", "hint": "中文開頭是「表」"}, {"id": "v156c", "q": "實驗（n.）", "big": true, "a": "experiment", "pool": ["improvement", "activity", "spark", "subway", "escalator", "performance", "accident", "safety"], "tag": "中→英", "exp": "experiment (n.)　實驗", "hint": "英文開頭是「e」，共 10 個字母"}]}, {"group": "Lesson 6　Having Fun with Change", "name": "Lesson 6-2", "sub": "subway … motivation", "short": "L6-2", "cards": [["subway (n.)", "地鐵"], ["conduct (vt.)", "執行；實施"], ["goal (n.)", "目標"], ["escalator (n.)", "電扶梯"], ["giant (adj.)", "巨大的"], ["enormous (adj.)", "龐大的"], ["appealing (adj.)", "吸引人的"], ["appeal (vi.)", "吸引"], ["motivate (vt.)", "激勵"], ["motivation (n.)", "動機"]], "qs": [{"id": "v157c", "q": "地鐵（n.）", "big": true, "a": "subway", "pool": ["safety", "goal", "performance", "spark", "signal", "activity", "escalator", "behavior"], "tag": "中→英", "exp": "subway (n.)　地鐵", "hint": "英文開頭是「s」，共 6 個字母"}, {"id": "v158e", "q": "conduct (vt.)", "big": true, "a": "執行；實施", "pool": ["表演", "激勵", "吸引", "改善", "正面的；積極的", "普通的", "活動", "地鐵"], "tag": "英→中", "exp": "conduct (vt.)　執行；實施", "hint": "中文開頭是「執」"}, {"id": "v159c", "q": "目標（n.）", "big": true, "a": "goal", "pool": ["accident", "signal", "escalator", "safety", "motivation", "behavior", "spark", "subway"], "tag": "中→英", "exp": "goal (n.)　目標", "hint": "英文開頭是「g」，共 4 個字母"}, {"id": "v160e", "q": "escalator (n.)", "big": true, "a": "電扶梯", "pool": ["地鐵", "活動", "安全", "行為", "目標", "改善；改進", "（激起靈感、活力等之）火花", "動機"], "tag": "英→中", "exp": "escalator (n.)　電扶梯", "hint": "中文開頭是「電」"}, {"id": "v161c", "q": "巨大的（adj.）", "big": true, "a": "giant", "pool": ["ordinary", "positive", "appealing", "subway", "performance", "escalator", "perform", "appeal"], "tag": "中→英", "exp": "giant (adj.)　巨大的", "hint": "英文開頭是「g」，共 5 個字母"}, {"id": "v162e", "q": "enormous (adj.)", "big": true, "a": "龐大的", "pool": ["普通的", "吸引人的", "正面的；積極的", "吸引", "激勵", "改善；改進", "表演；表現", "意外"], "tag": "英→中", "exp": "enormous (adj.)　龐大的", "hint": "中文開頭是「龐」"}, {"id": "v163c", "q": "吸引人的（adj.）", "big": true, "a": "appealing", "pool": ["giant", "enormous", "ordinary", "positive", "goal", "subway", "behave", "signal"], "tag": "中→英", "exp": "appealing (adj.)　吸引人的", "hint": "英文開頭是「a」，共 9 個字母"}, {"id": "v164e", "q": "appeal (vi.)", "big": true, "a": "吸引", "pool": ["行為舉止", "實驗", "表演", "執行；實施", "意外", "（激起靈感、活力等之）火花", "安全", "信號"], "tag": "英→中", "exp": "appeal (vi.)　吸引", "hint": "中文開頭是「吸」"}, {"id": "v165c", "q": "激勵（vt.）", "big": true, "a": "motivate", "pool": ["perform", "conduct", "improvement", "enormous", "giant", "appealing", "positive", "goal"], "tag": "中→英", "exp": "motivate (vt.)　激勵", "hint": "英文開頭是「m」，共 8 個字母"}, {"id": "v166e", "q": "motivation (n.)", "big": true, "a": "動機", "pool": ["表演；表現", "改善；改進", "意外", "安全", "電扶梯", "地鐵", "目標", "實驗"], "tag": "英→中", "exp": "motivation (n.)　動機", "hint": "中文開頭是「動」"}]}, {"group": "Lesson 6　Having Fun with Change", "name": "Lesson 6-3", "sub": "ordinary … end up", "short": "L6-3", "cards": [["ordinary (adj.)", "普通的"], ["activity (n.)", "活動"], ["spark (n.)", "（激起靈感、活力等之）火花"], ["positive (adj.)", "正面的；積極的"], ["for the better", "改善"], ["lead to", "導致"], ["head for", "前往"], ["go up", "（價格、數量等）上升"], ["end up", "最終……"]], "qs": [{"id": "v167e", "q": "ordinary (adj.)", "big": true, "a": "普通的", "pool": ["龐大的", "正面的；積極的", "巨大的", "吸引人的", "安全", "活動", "動機", "激勵"], "tag": "英→中", "exp": "ordinary (adj.)　普通的", "hint": "中文開頭是「普」"}, {"id": "v168c", "q": "活動（n.）", "big": true, "a": "activity", "pool": ["behavior", "goal", "experiment", "accident", "performance", "signal", "subway", "improvement"], "tag": "中→英", "exp": "activity (n.)　活動", "hint": "英文開頭是「a」，共 8 個字母"}, {"id": "v169e", "q": "spark (n.)", "big": true, "a": "（激起靈感、活力等之）火花", "pool": ["意外", "信號", "改善；改進", "實驗", "安全", "地鐵", "行為", "動機"], "tag": "英→中", "exp": "spark (n.)　（激起靈感、活力等之）火花", "hint": "中文開頭是「（」"}, {"id": "v170c", "q": "正面的；積極的（adj.）", "big": true, "a": "positive", "pool": ["ordinary", "appealing", "giant", "enormous", "experiment", "motivate", "performance", "behave"], "tag": "中→英", "exp": "positive (adj.)　正面的；積極的", "hint": "英文開頭是「p」，共 8 個字母"}, {"id": "v171e", "q": "for the better", "big": true, "a": "改善", "pool": ["前往", "（價格、數量等）上升", "最終……", "導致", "執行；實施", "正面的；積極的", "安全", "吸引"], "tag": "英→中", "exp": "for the better　改善", "hint": "中文開頭是「改」"}, {"id": "v172c", "q": "導致", "big": true, "a": "lead to", "pool": ["for the better", "head for", "go up", "end up", "spark", "behave", "ordinary", "conduct"], "tag": "中→英", "exp": "lead to　導致", "hint": "英文開頭是「l」，共 6 個字母"}, {"id": "v173e", "q": "head for", "big": true, "a": "前往", "pool": ["導致", "改善", "（價格、數量等）上升", "最終……", "意外", "吸引人的", "巨大的", "龐大的"], "tag": "英→中", "exp": "head for　前往", "hint": "中文開頭是「前」"}, {"id": "v174c", "q": "（價格、數量等）上升", "big": true, "a": "go up", "pool": ["head for", "end up", "for the better", "lead to", "conduct", "accident", "motivate", "positive"], "tag": "中→英", "exp": "go up　（價格、數量等）上升", "hint": "英文開頭是「g」，共 4 個字母"}, {"id": "v175e", "q": "end up", "big": true, "a": "最終……", "pool": ["前往", "改善", "導致", "（價格、數量等）上升", "改善；改進", "安全", "表演；表現", "（激起靈感、活力等之）火花"], "tag": "英→中", "exp": "end up　最終……", "hint": "中文開頭是「最」"}, {"id": "v167c", "q": "普通的（adj.）", "big": true, "a": "ordinary", "pool": ["positive", "appealing", "giant", "enormous", "improvement", "goal", "motivate", "activity"], "tag": "中→英", "exp": "ordinary (adj.)　普通的", "hint": "英文開頭是「o」，共 8 個字母"}]}], "certName": "巡迴證書", "certEn": "CERTIFICATE · B3 L1–L6 WORDS & PHRASES ROCK TOUR"};
+/* DATA.stages[i] = {group, name, cards:[[標題,說明]], qs:[{id,q,a,w:[錯誤選項],pool:[候選錯誤選項],exp,hint}]} */
+const ST=DATA.stages, NS=ST.length, TOTAL=ST.reduce((a,s)=>a+s.qs.length,0);
+const QBY={};ST.forEach((s,i)=>s.qs.forEach(q=>{q.s=i;QBY[q.id]=q}));
+const GROUPS=[...new Set(ST.map(s=>s.group))];
+
+/* ============ 存檔 ============ */
+const KEY=DATA.key;
+let S=load();
+function blank(){return{cls:"",seat:"",name:"",stages:ST.map(()=>({best:-1,first:-1,started:false,stars:0})),wrong:{},drill:{runs:0,answered:0,mastered:0},music:true}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stages&&s.stages.length===NS){s.drill=s.drill||{runs:0,answered:0,mastered:0};for(const id in s.wrong)if(!QBY[id])delete s.wrong[id];return s}}catch(e){}return blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ============ 畫面 ============ */
+const $=id=>document.getElementById(id);
+function show(id){$("pop").classList.remove("go");document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{sfx("tap");goMap()});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const blankify=s=>esc(s).replace("___",'<span style="color:var(--amp)">＿＿＿</span>');
+function pop(t,c){const p=$("pop");p.textContent=t;p.style.color=c||"var(--amp)";p.classList.remove("go");void p.offsetWidth;p.classList.add("go")}
+
+/* ============ 開始 ============ */
+if(S.name){$("cls").value=S.cls;$("seat").value=S.seat;$("name").value=S.name;$("reset").style.display="block";$("go").textContent="🤘 繼續巡迴"}
+$("go").onclick=()=>{
+  const c=$("cls").value.trim(),s=$("seat").value.trim(),n=$("name").value.trim();
+  if(!c||!s||!n){$("err").textContent="請填好班級、座號和姓名";return}
+  if(S.name&&(S.name!==n||S.cls!==c||S.seat!==s)&&S.stages.some(x=>x.started)){
+    if(!confirm("這台裝置上有「"+S.name+"」的紀錄。要清除並用新名字開始嗎？"))return;
+    const m=S.music;S=blank();S.music=m}
+  S.cls=c;S.seat=s;S.name=n;save();
+  Music.start();goMap()};
+$("reset").onclick=()=>{if(confirm("確定清除這台裝置上的所有紀錄？")){const m=S.music;S=blank();S.music=m;save();["cls","seat","name"].forEach(i=>$(i).value="");$("reset").style.display="none";$("go").textContent="🤘 開始巡迴"}};
+
+/* ============ 路線 ============ */
+const passed=i=>S.stages[i].best>=7;
+const played=i=>S.stages[i].best>=0;
+const nextStage=i=>{for(let k=1;k<=NS;k++){const j=(i+k)%NS;if(!played(j))return j}return -1};
+function goMap(){
+  $("who").textContent=`${S.cls} 班 ${S.seat} 號 ${S.name}`;
+  const box=$("stages");box.innerHTML="";let g=null;
+  ST.forEach((L,i)=>{
+    if(L.group!==g){g=L.group;const h=document.createElement("div");h.className="group";h.textContent=g;box.appendChild(h)}
+    const st=S.stages[i],b=document.createElement("button");
+    b.className="stage"+(passed(i)?" done":"");
+    const stars=st.best<0?"":"★".repeat(st.stars)+"☆".repeat(3-st.stars);
+    b.innerHTML=`<span class="no">${i+1}</span><span class="t"><b>${esc(L.name)}</b><small>${esc(L.sub||"")}${L.sub?"｜":""}${st.best<0?"尚未演出":"最佳 "+st.best+" / "+L.qs.length}${passed(i)?"｜🎵 金唱片":""}</small></span><span class="stars">${stars}</span>`;
+    b.onclick=()=>{sfx("tap");openPre(i)};
+    box.appendChild(b)});
+  const n=Object.keys(S.wrong).length;$("wbadge").textContent=n;$("wbadge").style.display=n?"inline-block":"none";
+  const left=S.stages.filter((_,i)=>!played(i)).length;
+  $("toCert").textContent=left?`🏆 證書（還有 ${left} 關沒玩）`:"🏆 領取證書";
+  show("s-map")}
+$("toReh").onclick=()=>{sfx("tap");openReh(0)};
+$("toWrong").onclick=()=>{sfx("tap");openWrong(-1)};
+$("toCert").onclick=()=>{sfx("tap");openCert()};
+$("toVerify").onclick=e=>{e.preventDefault();openVerify()};
+
+/* ============ 排練 ============ */
+let stageNo=0;
+function cardsHTML(i){return ST[i].cards.map((c,k)=>`<div class="gcard"><b>${k+1}. ${esc(c[0])}</b>${c[1]?`<div>${esc(c[1]).replace(/\n/g,"<br>")}</div>`:""}</div>`).join("")}
+function openPre(i){stageNo=i;$("preTitle").textContent=`第 ${i+1} 關　${ST[i].name}`;$("preCards").innerHTML=cardsHTML(i);$("preGo").textContent=`🎤 上台演出（${ST[i].qs.length} 題）`;show("s-pre")}
+$("preBack").onclick=()=>{sfx("tap");goMap()};
+$("preGo").onclick=()=>{sfx("tap");startStage(stageNo)};
+
+/* ============ 演出 ============ */
+let G=null;
+for(let i=0;i<14;i++)$("crowd").appendChild(document.createElement("i"));
+function startStage(i){
+  const st=S.stages[i];const isFirst=!st.started;
+  if(isFirst){st.started=true;st.first=0;save()}
+  G={mode:"stage",stage:i,list:shuffle(ST[i].qs),idx:0,correct:0,score:0,combo:0,first:isFirst,encore:Math.floor(Math.random()*ST[i].qs.length),pick:1,hint:1,done:false};
+  $("power").style.display="flex";$("quit").textContent="離開這一關";
+  show("s-play");Music.start();renderQ()}
+function startDrill(stage){
+  let ids=Object.keys(S.wrong);if(stage>=0)ids=ids.filter(id=>QBY[id].s===stage);
+  if(!ids.length){pop("沒有錯題 🎉");return}
+  S.drill.runs++;save();
+  G={mode:"drill",stage,list:shuffle(ids.map(id=>QBY[id])),idx:0,correct:0,score:0,combo:0,first:false,encore:-1,pick:0,hint:0,done:false};
+  $("power").style.display="none";$("quit").textContent="結束重練";
+  show("s-play");Music.start();renderQ()}
+function wrongsOf(q){return q.w?q.w.slice():shuffle(q.pool).slice(0,3)}
+function renderQ(){
+  G.done=false;
+  const q=G.list[G.idx],n=G.list.length;
+  $("hq").textContent=`${G.idx+1} / ${n}`;$("hs").textContent="⭐ "+G.score;$("hc").textContent="🔥 x"+G.combo;
+  $("hb").style.width=(G.idx/n*100)+"%";
+  $("enc").style.display=G.idx===G.encore?"block":"none";
+  $("qpt").textContent=(G.mode==="drill"?"錯題重練｜":"")+`第 ${q.s+1} 關　${ST[q.s].name}`+(q.tag?`｜${q.tag}`:"");
+  $("qt").innerHTML=blankify(q.q);$("qt").classList.toggle("cardq",!!q.big);
+  const opts=shuffle([q.a,...wrongsOf(q)]);const box=$("qo");box.innerHTML="";box.classList.remove("locked");
+  opts.forEach((o,k)=>{const b=document.createElement("button");b.className="opt";b.innerHTML=`<b>${"ABCD"[k]}</b><span>${esc(o)}</span>`;b.dataset.v=o;b.onclick=()=>answer(b,o);box.appendChild(b)});
+  $("pPick").disabled=!G.pick;$("pHint").disabled=!G.hint;
+  $("qe").style.display="none";$("next").style.display="none";crowd()}
+function crowd(){const h=Math.min(1,.15+G.combo*.12);[...$("crowd").children].forEach(b=>b.style.height=(15+Math.random()*85*h)+"%");$("crowd").classList.toggle("hype",G.combo>=3)}
+$("pPick").onclick=()=>{if(!G.pick||G.done)return;G.pick=0;$("pPick").disabled=true;sfx("tap");
+  const q=G.list[G.idx];shuffle([...$("qo").children].filter(b=>b.dataset.v!==q.a)).slice(0,2).forEach(b=>b.classList.add("gone"))};
+$("pHint").onclick=()=>{if(!G.hint||G.done)return;G.hint=0;$("pHint").disabled=true;sfx("tap");
+  $("qpt").textContent="📒 小抄："+G.list[G.idx].hint};
+function answer(btn,v){
+  if(G.done)return;G.done=true;
+  const q=G.list[G.idx],ok=v===q.a;
+  $("qo").classList.add("locked");
+  [...$("qo").children].forEach(b=>{if(b.dataset.v===q.a)b.classList.add("right")});
+  if(ok){
+    G.correct++;G.combo++;
+    let pts=100+Math.min(5,G.combo-1)*20;if(G.idx===G.encore)pts*=2;G.score+=pts;
+    sfx("good");pop(G.combo>=3?`🔥 ${G.combo} 連擊！+${pts}`:`+${pts}`,"#2ee59d");
+    if(G.mode==="drill"){delete S.wrong[q.id];S.drill.mastered++}
+  }else{
+    btn.classList.add("wrong");G.combo=0;sfx("bad");pop("✗","#ff4d4d");
+    S.wrong[q.id]=(S.wrong[q.id]||0)+1;
+  }
+  if(G.mode==="drill")S.drill.answered++;
+  if(G.mode==="stage"&&G.first){S.stages[G.stage].first=G.correct}
+  save();
+  const e=$("qe");e.className="exp"+(ok?"":" miss");
+  e.innerHTML=`<b class="${ok?"ok":"bad"}">${ok?"✔ 答對了！":"✘ 正解："+esc(q.a)}</b><br>${esc(q.exp).replace(/\n/g,"<br>")}${ok||G.mode==="drill"?"":"<br><small style='color:var(--mute)'>已收進錯題本</small>"}`;
+  e.style.display="block";
+  $("hs").textContent="⭐ "+G.score;$("hc").textContent="🔥 x"+G.combo;crowd();
+  $("next").textContent=G.idx===G.list.length-1?"看結果 ▶":"下一題 ▶";$("next").style.display="block";
+  setTimeout(()=>$("next").scrollIntoView({behavior:"smooth",block:"nearest"}),50)}
+$("next").onclick=()=>{sfx("tap");G.idx++;if(G.idx>=G.list.length)finish();else renderQ()};
+$("quit").onclick=()=>{
+  if(G.mode==="stage"&&G.idx<G.list.length-1&&!confirm(G.first?"第一次演出中途離開，剩下的題目會算答錯（第一次成績）。確定離開？":"確定離開？這次的分數不會保留。"))return;
+  if(G.mode==="stage")G.first=false;
+  sfx("tap");goMap()};
+
+/* ============ 結果 ============ */
+function finish(){
+  const n=G.list.length;
+  if(G.mode==="drill"){
+    $("rTitle").textContent="🔁 錯題重練完成";$("rRec").innerHTML="";$("rStars").textContent="";
+    $("rScore").innerHTML=`${G.correct}<small> / ${n}</small>`;
+    const left=Object.keys(S.wrong).length;
+    $("rMsg").textContent=(left?`錯題本還剩 ${left} 題，再練一次吧！`:"錯題本清空了，太強了 🤘")+"　這次重練已記錄在證書上。";
+    const L=G.stage,nx=L>=0?nextStage(L):-2;
+    $("rNext").style.display=L>=0?"block":"none";$("rNext").textContent=nx>=0?`下一關：第 ${nx+1} 關 ▶`:"🏆 領取證書";
+    $("rNext").onclick=()=>{sfx("tap");if(nx>=0)openPre(nx);else openCert()};
+    const lw=Object.keys(S.wrong).filter(id=>L<0||QBY[id].s===L).length;
+    $("rWrong").style.display=lw?"block":"none";$("rWrong").textContent=`🔁 再練一次錯題（${lw} 題）`;$("rWrong").onclick=()=>{sfx("tap");startDrill(L)};
+    $("rRetry").textContent=L>=0?"🎤 再演一次這一關":"📒 看錯題本";$("rRetry").onclick=()=>{sfx("tap");if(L>=0)openPre(L);else openWrong(-1)};
+    show("s-res");sfx(G.correct===n?"win":"tap");return}
+  const i=G.stage,st=S.stages[i],c=G.correct;
+  const stars=c>=n?3:c>=n-1?2:c>=7?1:0;
+  if(c>st.best)st.best=c;if(stars>st.stars)st.stars=stars;
+  G.first=false;save();
+  const pass=c>=7;
+  $("rTitle").textContent=pass?`🎉 第 ${i+1} 關 演出成功！`:`💪 第 ${i+1} 關 演出結束`;
+  $("rRec").innerHTML=pass?'<div class="record"></div><div style="color:var(--amp);font-size:14px">獲得金唱片</div>':"";
+  $("rStars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
+  $("rScore").innerHTML=`${c}<small> / ${n}　⭐${G.score}</small>`;
+  $("rMsg").textContent=pass?(c===n?"全對！台下觀眾瘋狂尖叫 🤘":"想拿三顆星可以再挑戰！"):"答對 7 題可以拿金唱片。先把錯題練一練吧！";
+  const nx=nextStage(i);
+  $("rNext").style.display="block";$("rNext").textContent=nx>=0?`下一關：第 ${nx+1} 關 ▶`:"🏆 領取證書";
+  $("rNext").onclick=()=>{sfx("tap");if(nx>=0)openPre(nx);else openCert()};
+  $("rRetry").textContent="🔁 再演一次這一關";$("rRetry").onclick=()=>{sfx("tap");openPre(i)};
+  const nw=Object.keys(S.wrong).filter(id=>QBY[id].s===i).length;
+  $("rWrong").style.display=nw?"block":"none";$("rWrong").textContent=`🔁 馬上重練這一關的錯題（${nw} 題）`;$("rWrong").onclick=()=>{sfx("tap");startDrill(i)};
+  if(nw)$("rMsg").textContent+="　錯題重練會記錄在證書上喔！";
+  show("s-res");sfx(pass?"win":"bad")}
+$("rMap").onclick=()=>{sfx("tap");goMap()};
+
+/* ============ 排練室／錯題本 ============ */
+function tabs(el,sel,onPick,withAll){
+  el.innerHTML="";const items=(withAll?[[-1,"全部"]]:[]).concat(ST.map((_,i)=>[i,ST[i].short||String(i+1)]));
+  items.forEach(([v,t])=>{const b=document.createElement("button");b.textContent=t;b.className=v===sel?"on":"";b.onclick=()=>{sfx("tap");onPick(v)};el.appendChild(b)})}
+function openReh(i){tabs($("rehTabs"),i,openReh,false);$("rehCards").innerHTML=`<p class="sub" style="margin-bottom:10px">第 ${i+1} 關　${esc(ST[i].name)}</p>`+cardsHTML(i)+`<button class="btn" onclick="sfx('tap');openPre(${i})">🎤 上台挑戰這一關</button>`;show("s-reh")}
+let wSel=-1;
+function openWrong(i){wSel=i;tabs($("wTabs"),i,openWrong,true);
+  let ids=Object.keys(S.wrong).sort((a,b)=>QBY[a].s-QBY[b].s);
+  if(i>=0)ids=ids.filter(id=>QBY[id].s===i);
+  $("drill").disabled=!ids.length;$("drill").textContent=ids.length?`🔁 錯題重練（${ids.length} 題）`:"🔁 錯題重練";
+  $("wList").innerHTML=ids.length?ids.map(id=>{const q=QBY[id];
+    return`<div class="wq"><small>第 ${q.s+1} 關｜${esc(ST[q.s].name)}｜錯 ${S.wrong[id]} 次</small><br>${blankify(q.q)}<br><span class="ans">✔ ${esc(q.a)}</span><br>${esc(q.exp).replace(/\n/g,"<br>")}</div>`}).join(""):'<div class="empty">目前沒有錯題 🎉</div>';
+  show("s-wrong")}
+$("drill").onclick=()=>{sfx("tap");startDrill(wSel)};
+
+/* ============ 證書 ============ */
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}let h2=h^0x5bd1e995;h2=Math.imul(h2^(h2>>>13),0x85ebca6b)>>>0;return((h>>>0).toString(36)+h2.toString(36)).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6).padEnd(6,"X")}
+const codeOf=(c,s,n,f,b,da,dm)=>hash([DATA.salt,c.trim(),s.trim(),n.trim(),f,b,da,dm].join("|"));
+function openCert(){
+  if(!S.stages.every((_,i)=>played(i))){$("certBox").innerHTML=`<div class="card center"><h2>🏆 證書還沒解鎖</h2><p class="sub">每一關都玩過一次就能領證書。</p>${ST.map((L,i)=>`<div class="gcard" style="text-align:left">${played(i)?"✅":"⬜"} 第 ${i+1} 關　${esc(L.name)}　${S.stages[i].best<0?"尚未演出":"最佳 "+S.stages[i].best+" / "+L.qs.length}</div>`).join("")}</div>`;show("s-cert");return}
+  const sum=f=>S.stages.reduce((a,s)=>a+f(s),0);
+  const first=sum(s=>Math.max(0,s.first)),best=sum(s=>s.best),stars=sum(s=>s.stars);
+  const d=new Date(),ds=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  const D=S.drill,left=Object.keys(S.wrong).length;
+  const drillTxt=D.answered?`✅ 有重練：練了 ${D.runs} 次・共 ${D.answered} 題・練到答對 ${D.mastered} 題`:(left?`❌ 沒有重練（有 ${left} 題錯題沒練）`:"🎯 全部答對，不需要重練");
+  const drillCls=D.answered?"yes":(left?"no":"");
+  const code=codeOf(S.cls,S.seat,S.name,first,best,D.answered,D.mastered);
+  const rows=GROUPS.map(g=>{const idx=ST.map((s,i)=>s.group===g?i:-1).filter(i=>i>=0);
+    const tq=idx.reduce((a,i)=>a+ST[i].qs.length,0),f=idx.reduce((a,i)=>a+Math.max(0,S.stages[i].first),0),b=idx.reduce((a,i)=>a+S.stages[i].best,0),st=idx.reduce((a,i)=>a+S.stages[i].stars,0);
+    return`<tr><td>${esc(g.split("　")[0])}</td><td>第一次 ${f}／最佳 ${b}（共 ${tq}）　⭐${st}</td></tr>`}).join("");
+  $("certBox").innerHTML=`<div class="cert"><div class="seal">🎸<br>ROCK<br>STAR</div>
+  <h2>${esc(DATA.certName)}</h2><div class="en">${esc(DATA.certEn)}</div>
+  <div class="who">${esc(S.name)}</div><div class="meta">${esc(S.cls)} 班　${esc(S.seat)} 號</div>
+  <div class="score"><div><b>${Math.round(first/TOTAL*100)}</b><span>第一次成績<br>${first} / ${TOTAL} 題</span></div><div><b>${Math.round(best/TOTAL*100)}</b><span>最佳成績<br>${best} / ${TOTAL} 題</span></div></div>
+  <table>${rows}</table>
+  <div class="drillrec ${drillCls}">📒 錯題重練紀錄<b>${drillTxt}</b><span>錯題本剩 ${left} 題　｜　⭐ 星星 ${stars} / ${NS*3}</span></div>
+  <div class="code">驗證碼 <b>${code}</b><br>${ds}</div></div>
+  <p class="tip">📸 請截圖這張證書，交給老師登記成績</p>
+  <p class="sub center" style="margin-top:8px">錯題重練會記錄在證書上，老師會看。練完再回來，證書會自動更新。</p>
+  <button class="btn ghost" onclick="sfx('tap');openWrong(-1)">📒 繼續複習錯題</button>`;
+  show("s-cert");sfx("win")}
+
+/* ============ 老師驗證 ============ */
+function openVerify(){$("vr").textContent="";show("s-ver")}
+$("vgo").onclick=()=>{const k=codeOf($("vc").value,$("vs").value,$("vn").value,Number($("vf").value),Number($("vb").value),Number($("vda").value||0),Number($("vdm").value||0));
+  const ok=k===$("vk").value.trim().toUpperCase();$("vr").innerHTML=ok?'<span class="ok">✅ 驗證碼相符</span>':'<span class="bad">❌ 不相符，資料或分數可能被改過</span>'};
+
+/* ============ 音樂：太鼓搖滾（Web Audio 即時合成） ============ */
+let AC=null,master=null,noiseBuf=null;
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createGain();master.gain.value=.5;const comp=AC.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=6;comp.ratio.value=12;comp.attack.value=.002;comp.release.value=.15;master.connect(comp);comp.connect(AC.destination);
+  noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(AC.state==="suspended")AC.resume();return AC}
+function env(g,t,a,peak,dec){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function noise(t,dur,hp,peak,dest){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type="highpass";f.frequency.value=hp;const g=AC.createGain();env(g,t,.002,peak,dur);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+.05)}
+function tone(t,type,f0,f1,dur,peak,dest){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=AC.createGain();env(g,t,.003,peak,dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)}
+const Music={on:false,timer:null,step:0,next:0,bus:null,
+  start(){if(!S.music){ui();return}const a=ac();if(!a||this.on){ui();return}
+    this.on=true;this.bus=AC.createGain();this.bus.gain.value=.55;this.bus.connect(master);this.step=0;this.next=AC.currentTime+.08;
+    this.timer=setInterval(()=>this.tick(),25);ui()},
+  stop(){this.on=false;clearInterval(this.timer);if(this.bus){const b=this.bus;b.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>b.disconnect(),400)}ui()},
+  tick(){const spb=60/184/4;while(this.next<AC.currentTime+.12){this.play(this.step,this.next);this.next+=spb;this.step++}},
+  play(st,t){const s=st%16,bar=Math.floor(st/16)%8,B=this.bus;
+    /* 太鼓譜：D=咚（鼓面）、K=咔（鼓邊）、O=大太鼓、.=休息 */
+    const P=["D..D..K.D.D.K.K.","D.K.D.K.DDD.K.D.","D..D..K.D.D.K.K.","D.K.DDK.D.K.DKDK",
+             "D..D..K.D.D.K.K.","D.K.D.K.DDD.K.D.","D.D.K.D.D.K.D.KK","D.D.DDDDDDDDO.K."][bar];
+    const c=P[s],fill=bar===7&&s>=4;
+    if(s===0&&bar%4===0){Taiko.odaiko(t,B,1.9);Taiko.don(t,B,1.3);noise(t,1.4,4500,.65,B)}
+    if(c==="D")Taiko.don(t,B,s%4===0?1:.75);
+    if(c==="K")Taiko.ka(t,B,.8);
+    if(c==="O"){Taiko.odaiko(t,B,1.9);Taiko.don(t,B,1.3);noise(t,1.4,4500,.65,B)}
+    if(s%2===0)Taiko.shime(t,B,s%4===0?.3:.18);
+    /* 搖滾：小鼓反拍＋腳踏鈸＋電吉他強力和弦 */
+    if(!fill&&(s===4||s===12)){noise(t,.17,1300,.5,B);tone(t,"triangle",200,130,.09,.3,B)}
+    if(!fill&&s%2===0)noise(t,.03,7500,s%4===0?.16:.09,B);
+    if(!fill&&s%2===0){const R=[[82.4,82.4,82.4,82.4,82.4,82.4,98,110],[82.4,82.4,82.4,82.4,73.4,73.4,98,98],[110,110,110,110,98,98,82.4,82.4],[82.4,82.4,123.5,123.5,110,110,98,98]][bar%4];
+      Gtr.chord(t,R[s/2],B)}
+    if(bar===7&&s===12)Gtr.chord(t,82.4,B,.9)}
+};
+let dist=null;
+function distNode(dest){if(dist)return dist;const ws=AC.createWaveShaper(),n=512,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=Math.tanh(x*5)}ws.curve=c;const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1400;const g=AC.createGain();g.gain.value=.55;ws.connect(lp);lp.connect(g);g.connect(dest);dist=ws;return ws}
+const Gtr={chord(t,f,dest,len){const d=distNode(master),L=len||.16;
+  [f,f*1.5,f*2].forEach((ff,i)=>{const o=AC.createOscillator();o.type="sawtooth";o.frequency.value=ff;const g=AC.createGain();env(g,t,.003,i?.09:.14,L);o.connect(g);g.connect(d);o.start(t);o.stop(t+L+.05)})}
+};
+const Taiko={
+  don(t,d,v){tone(t,"sine",170,72,.32,.95*v,d);tone(t,"triangle",120,60,.38,.5*v,d);
+    const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=900;const g=AC.createGain();env(g,t,.001,.45*v,.04);s.connect(f);f.connect(g);g.connect(d);s.start(t);s.stop(t+.1)},
+  ka(t,d,v){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=2600;f.Q.value=4;const g=AC.createGain();env(g,t,.001,.9*v,.035);s.connect(f);f.connect(g);g.connect(d);s.start(t);s.stop(t+.08);
+    tone(t,"square",1150,900,.025,.18*v,d)},
+  shime(t,d,v){tone(t,"triangle",460,330,.07,v,d)},
+  odaiko(t,d,v){tone(t,"sine",95,38,1.1,1*v,d);tone(t,"sine",62,34,1.3,.6*v,d);
+    const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=350;const g=AC.createGain();env(g,t,.002,.5*v,.12);s.connect(f);f.connect(g);g.connect(d);s.start(t);s.stop(t+.2)}
+};
+function ui(){document.querySelectorAll("[data-music]").forEach(b=>{const short=b.closest(".hud");b.textContent=(S.music?"🔊":"🔇")+(short?"":" 音樂")})}
+document.querySelectorAll("[data-music]").forEach(b=>b.onclick=()=>{S.music=!S.music;save();if(S.music)Music.start();else Music.stop()});
+function sfx(k){const a=ac();if(!a)return;const t=AC.currentTime;
+  if(k==="tap")Taiko.ka(t,master,.4);
+  if(k==="good"){Taiko.don(t,master,1);Taiko.ka(t+.11,master,.9)}
+  if(k==="bad"){Taiko.ka(t,master,.6);Taiko.ka(t+.08,master,.4);tone(t,"sawtooth",150,70,.3,.15,master)}
+  if(k==="win"){[0,.12,.24].forEach(d=>Taiko.don(t+d,master,1));[.36,.44,.52].forEach(d=>Taiko.ka(t+d,master,.9));Taiko.odaiko(t+.62,master,1);Taiko.don(t+.62,master,1)}}
+document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(Music.on)AC.resume()});
+ui();
+</script>
+</body>
+</html>

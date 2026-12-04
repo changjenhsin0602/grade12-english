@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B3 L1–L6 文法搖滾巡迴</title>
+<style>
+:root{--bg:#0f0f14;--panel:#1b1b24;--panel2:#14141c;--ink:#f5f3ee;--mute:#a9a6b5;--hot:#ff3d5a;--amp:#ffd23f;--ok:#2ee59d;--no:#ff4d4d;--line:#2c2c3a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;justify-content:center;background:radial-gradient(1200px 600px at 50% -10%,#3a0d1a 0%,transparent 60%),var(--bg)}
+.wrap{width:100%;max-width:560px;padding:18px 16px 48px}
+.screen{display:none}.screen.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:32px;line-height:1.15;margin:6px 0 4px;letter-spacing:.5px}
+h1 span{color:var(--hot)}
+h2{font-size:22px;margin:4px 0 12px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px;line-height:1.6}
+.sub a{color:var(--amp)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
+input{width:100%;font-size:18px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#121219;color:var(--ink);outline:none}
+input:focus{border-color:var(--amp)}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.btn{display:block;width:100%;margin-top:14px;padding:15px;font-size:19px;font-weight:800;border:0;border-radius:14px;background:var(--hot);color:#fff;cursor:pointer;letter-spacing:1px;box-shadow:0 6px 0 #a3142c;transition:transform .05s;font-family:inherit}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #a3142c}
+.btn.amp{background:var(--amp);color:#1b1400;box-shadow:0 6px 0 #a7851a}
+.btn.ghost{background:transparent;border:2px solid var(--line);box-shadow:none;color:var(--ink);font-size:16px;padding:12px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.err{color:var(--no);font-size:14px;min-height:18px;margin-top:8px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.music{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+/* map */
+.stages{display:grid;gap:10px}
+.stage{display:flex;align-items:center;gap:12px;background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;color:var(--ink);text-align:left;font-family:inherit;width:100%}
+.stage:hover{border-color:var(--hot)}
+.stage.lock{opacity:.45;cursor:not-allowed}
+.stage .no{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;background:#26263a}
+.stage.done .no{background:radial-gradient(circle at 50% 50%,#111 0 18%,var(--amp) 19% 26%,#111 27% 100%);color:transparent}
+.stage .t{flex:1;min-width:0}
+.stage .t b{display:block;font-size:17px}
+.stage .t small{color:var(--mute);font-size:13px}
+.stars{color:var(--amp);font-size:16px;letter-spacing:1px;white-space:nowrap}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tools .btn{margin-top:0;font-size:16px;padding:13px}
+.badge{display:inline-block;background:var(--hot);color:#fff;border-radius:99px;padding:0 8px;font-size:13px;margin-left:4px}
+/* play */
+.hud{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:#26263a;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hot),var(--amp));transition:width .3s}
+.crowd{display:flex;align-items:flex-end;gap:3px;height:34px;margin:0 0 12px}
+.crowd i{flex:1;background:linear-gradient(0deg,var(--hot),var(--amp));border-radius:3px 3px 0 0;height:10%;transition:height .25s}
+.crowd.hype i{animation:jump .35s ease-in-out infinite alternate}
+@keyframes jump{to{transform:scaleY(.6)}}
+.crowd i:nth-child(odd){animation-delay:.17s}
+.pt{font-size:13px;color:var(--amp);margin-bottom:6px;min-height:18px}
+.encore{display:none;background:var(--hot);color:#fff;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;margin-bottom:8px;width:max-content}
+.q{font-size:23px;font-weight:700;line-height:1.45;margin:2px 0 16px;word-break:break-word}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font-size:18px;padding:13px 14px;border-radius:14px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;display:flex;gap:12px;align-items:center;transition:transform .08s,background .15s,border-color .15s;font-family:inherit;line-height:1.35}
+.opt b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#26263a;font-size:15px;flex:none}
+.opt:active{transform:scale(.98)}
+.opt.right{border-color:var(--ok);background:#12301f}
+.opt.wrong{border-color:var(--no);background:#3a1418;animation:shake .3s}
+.opt.gone{opacity:.15;pointer-events:none}
+.opts.locked .opt{pointer-events:none}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.power{display:flex;gap:8px;margin-top:12px}
+.power button{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px;font-size:15px;cursor:pointer;font-family:inherit}
+.power button[disabled]{opacity:.35;cursor:default}
+.exp{display:none;margin-top:14px;padding:14px;border-radius:14px;background:#1f1f2b;border-left:5px solid var(--ok);font-size:16px;line-height:1.6}
+.exp.miss{border-left-color:var(--no)}
+.exp b{font-size:18px}
+.pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:44px;font-weight:900;pointer-events:none;opacity:0;text-shadow:0 4px 18px #000}
+.pop.go{animation:pop .8s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+/* result */
+.big{font-size:64px;font-weight:900;text-align:center;line-height:1;margin:6px 0}
+.big small{font-size:22px;color:var(--mute)}
+.center{text-align:center}
+.bigstars{font-size:46px;color:var(--amp);text-align:center;letter-spacing:6px}
+.record{width:110px;height:110px;margin:6px auto;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 3px,#1c1c1c 3px 5px);position:relative;animation:spin 3s linear infinite;box-shadow:0 0 30px #ffd23f55}
+.record:after{content:"";position:absolute;inset:38%;border-radius:50%;background:var(--amp)}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* rehearsal & wrong book */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.tabs button{flex:none;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;font-family:inherit}
+.tabs button.on{background:var(--hot);border-color:var(--hot)}
+.gcard{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;line-height:1.6}
+.gcard b{color:var(--amp);font-size:17px}
+.gcard div{color:#d9d6e2;font-size:15px}
+.wq{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--no);border-radius:12px;padding:12px 14px;margin-bottom:10px;line-height:1.55;font-size:15px}
+.wq .ans{color:var(--ok);font-weight:700}
+.wq small{color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:24px 0}
+/* certificate */
+.cert{background:#fbf7ec;color:#1d1a14;border-radius:16px;padding:64px 20px 22px;border:6px double #b8892b;position:relative}
+.cert h2{text-align:center;margin:0;font-size:28px;letter-spacing:6px;color:#8a1c2b}
+.cert .en{text-align:center;font-size:12px;letter-spacing:3px;color:#8a7a55;margin-bottom:12px}
+.cert .who{text-align:center;font-size:24px;font-weight:800;margin:8px 0 2px}
+.cert .meta{text-align:center;font-size:14px;color:#5b5444}
+.cert .score{display:flex;justify-content:center;gap:16px;margin:16px 0 10px}
+.cert .score div{text-align:center;background:#f1e9d3;border-radius:12px;padding:8px 14px}
+.cert .score b{display:block;font-size:30px;color:#8a1c2b}
+.cert .score span{font-size:13px;color:#5b5444}
+.cert table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.cert td{padding:4px 6px;border-bottom:1px dashed #d8ccaa}
+.cert td:last-child{text-align:right}
+.cert .drillrec{margin-top:12px;text-align:center;background:#f1e9d3;border-radius:12px;padding:8px 10px;font-size:13px;color:#5b5444}
+.cert .drillrec b{display:block;font-size:17px;color:#1d6b3a;margin:2px 0}
+.cert .drillrec span{font-size:12px}
+.cert .drillrec.yes{background:#dff3e4;border:2px solid #1d6b3a}
+.cert .drillrec.no{background:#f8e1e1;border:2px solid #a3142c}
+.cert .drillrec.no b{color:#a3142c}
+.cert .code{margin-top:12px;text-align:center;font-size:13px;color:#5b5444}
+.cert .code b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;letter-spacing:3px;color:#1d1a14}
+.cert .seal{position:absolute;left:50%;top:10px;margin-left:-24px;width:48px;height:48px;border-radius:50%;background:#8a1c2b;color:#fbf7ec;display:grid;place-items:center;font-size:9px;font-weight:800;transform:rotate(-12deg);text-align:center;line-height:1.1}
+.tip{text-align:center;color:var(--amp);font-size:16px;margin:12px 0 0}
+.ok{color:var(--ok)}.bad{color:var(--no)}
+.foot{margin-top:22px;text-align:center;font-size:13px;color:var(--mute)}
+.foot a{color:var(--mute)}
+.group{font-size:15px;color:var(--amp);margin:16px 2px 2px;font-weight:700}
+.group:first-child{margin-top:0}
+.cardq{font-size:28px}
+.cert td:first-child{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="screen on" id="s-start">
+  <h1>🎸 文法<span>搖滾巡迴</span></h1>
+  <p class="sub">B3 Lessons 1–6 文法句型｜6 關，每關 10 題，55 個文法全部考到<br>你是樂團主唱，每答對一題，台下就更嗨！全部玩過拿證書，截圖交給老師登記成績。<br><a href="../../">← 回高三英文遊戲目錄</a></p>
+  <div class="card">
+    <div class="row">
+      <div><label for="cls">班級</label><input id="cls" inputmode="numeric" placeholder="例：301" autocomplete="off"></div>
+      <div><label for="seat">座號</label><input id="seat" inputmode="numeric" placeholder="例：12" autocomplete="off"></div>
+    </div>
+    <label for="name">姓名</label><input id="name" placeholder="你的名字" autocomplete="off">
+    <div class="err" id="err"></div>
+    <button class="btn" id="go">🤘 開始巡迴</button>
+    <button class="btn ghost" id="reset" style="display:none">換人玩（清除這台裝置的紀錄）</button>
+  </div>
+  <p class="sub" style="font-size:14px">🥁 有太鼓搖滾背景音樂，可隨時按右上角關掉。<br>所有關卡都開放，想先複習哪裡就先玩哪裡；每關都玩過就能領證書。<br>答對 7 題以上拿金唱片，可以重玩拿三顆星；證書會同時記錄「第一次」和「最佳」成績，還有錯題重練紀錄。</p>
+</section>
+
+<section class="screen" id="s-map">
+  <div class="topbar"><span class="pill" id="who"></span><button class="music" data-music>🔊 音樂</button></div>
+  <h2>🗺️ 巡迴路線</h2>
+  <div class="stages" id="stages"></div>
+  <div class="tools">
+    <button class="btn ghost" id="toReh">📖 排練室<br><small>文法卡</small></button>
+    <button class="btn ghost" id="toWrong">📒 錯題本<span class="badge" id="wbadge">0</span><br><small>複習＋重練</small></button>
+  </div>
+  <button class="btn amp" id="toCert">🏆 領取證書</button>
+  <p class="foot"><a href="#" id="toVerify">老師驗證證書</a></p>
+</section>
+
+<section class="screen" id="s-pre">
+  <div class="topbar"><button class="music" id="preBack">← 路線</button><button class="music" data-music>🔊 音樂</button></div>
+  <h2 id="preTitle"></h2>
+  <p class="sub">上台前先排練一下這一關的內容 👇</p>
+  <div id="preCards"></div>
+  <button class="btn" id="preGo">🎤 上台演出（10 題）</button>
+</section>
+
+<section class="screen" id="s-play">
+  <div class="hud">
+    <span class="pill" id="hq">1 / 10</span>
+    <span class="pill" id="hs">⭐ 0</span>
+    <span class="pill" id="hc">🔥 x0</span>
+    <button class="music" data-music>🔊</button>
+  </div>
+  <div class="bar"><i id="hb"></i></div>
+  <div class="crowd" id="crowd"></div>
+  <div class="encore" id="enc">🔥 安可題！分數加倍</div>
+  <div class="pt" id="qpt"></div>
+  <div class="q" id="qt"></div>
+  <div class="opts" id="qo"></div>
+  <div class="power" id="power">
+    <button id="pPick">🎸 撥片：刪兩個錯的</button>
+    <button id="pHint">📒 小抄：給提示</button>
+  </div>
+  <div class="exp" id="qe"></div>
+  <button class="btn" id="next" style="display:none">下一題 ▶</button>
+  <button class="btn ghost" id="quit" style="margin-top:18px">離開這一關</button>
+</section>
+
+<section class="screen" id="s-res">
+  <div class="card center">
+    <h2 id="rTitle"></h2>
+    <div id="rRec"></div>
+    <div class="bigstars" id="rStars"></div>
+    <div class="big" id="rScore"></div>
+    <p class="sub" id="rMsg" style="margin:8px 0 0"></p>
+  </div>
+  <button class="btn amp" id="rWrong">🔁 馬上重練這一關的錯題</button>
+  <button class="btn" id="rNext">下一關 ▶</button>
+  <button class="btn ghost" id="rRetry">🔁 再演一次這一關</button>
+  <button class="btn ghost" id="rMap">🗺️ 回路線</button>
+</section>
+
+<section class="screen" id="s-reh">
+  <div class="topbar"><button class="music" data-back>← 路線</button><button class="music" data-music>🔊 音樂</button></div>
+  <h2>📖 排練室：文法卡</h2>
+  <div class="tabs" id="rehTabs"></div>
+  <div id="rehCards"></div>
+</section>
+
+<section class="screen" id="s-wrong">
+  <div class="topbar"><button class="music" data-back>← 路線</button><button class="music" data-music>🔊 音樂</button></div>
+  <h2>📒 錯題本</h2>
+  <p class="sub">答錯的題目都會收進來。按「錯題重練」再答一次，答對就從錯題本畢業。重練紀錄會寫在證書上，老師會看！</p>
+  <button class="btn amp" id="drill">🔁 錯題重練</button>
+  <div class="tabs" id="wTabs" style="margin-top:14px"></div>
+  <div id="wList"></div>
+</section>
+
+<section class="screen" id="s-cert">
+  <div class="topbar"><button class="music" data-back>← 路線</button><button class="music" data-music>🔊 音樂</button></div>
+  <div id="certBox"></div>
+</section>
+
+<section class="screen" id="s-ver">
+  <div class="topbar"><button class="music" data-back>← 路線</button></div>
+  <h2>🔍 老師驗證證書</h2>
+  <p class="sub">照證書上的資料輸入，檢查驗證碼是否相符（防止學生修改截圖上的分數）。</p>
+  <div class="card">
+    <div class="row"><div><label>班級</label><input id="vc"></div><div><label>座號</label><input id="vs"></div></div>
+    <label>姓名</label><input id="vn">
+    <div class="row"><div><label>第一次答對題數</label><input id="vf" inputmode="numeric"></div><div><label>最佳答對題數</label><input id="vb" inputmode="numeric"></div></div>
+    <div class="row"><div><label>錯題重練：共練幾題</label><input id="vda" inputmode="numeric" placeholder="沒練填 0"></div><div><label>練到答對幾題</label><input id="vdm" inputmode="numeric" placeholder="沒練填 0"></div></div>
+    <label>驗證碼</label><input id="vk" style="text-transform:uppercase">
+    <button class="btn" id="vgo">驗證</button>
+    <p class="center" id="vr" style="font-size:20px;font-weight:800;margin:14px 0 0"></p>
+  </div>
+</section>
+
+</div>
+<div class="pop" id="pop"></div>
+
+<script>
+const DATA={"key": "b3-grammar-rock-v1", "salt": "B3GR", "stages": [{"group": "Lesson 1　Kiss Culture Shock Goodbye", "name": "Lesson 1　Kiss Culture Shock Goodbye", "sub": "9 個文法", "short": "L1", "cards": [["so + adj. + that …；such + (a) adj. + N + that …（如此……以致於……）", "例：Foreign customs can be so different from our own that our traveling experiences may often surprise us.\n例：It was such an embarrassing experience for me that I just stood there."], ["be known as（被稱為……）", "例：This is known as culture shock."], ["過去進行式 was / were + V-ing + when + 過去式（正在……時，突然……）", "例：I was walking down the street when a soccer ball bounced toward me."], ["分詞構句 …, V-ing（表同時發生的動作）", "例：I just stood there, smiling like a dummy!\n例：I smiled and handed it over, patting the boy on the head."], ["be allowed to V（被允許……）", "例：Only the king, monks, and parents are allowed to touch them."], ["All + S + have to do is (to) + 原形 V（某人只需要……）", "例：All I had to do was get used to their strange daily schedule.\n例：All you have to do is be open to new things."], ["get used to + N / V-ing（習慣於……；to 是介系詞）", "例：All I had to do was get used to their strange daily schedule."], ["It is + adj. + to V（虛主詞 it）", "例：It’s common to be surprised by cultural differences."], ["no earlier than + 時間（不早於……；最早……）", "例：They usually have breakfast no earlier than 10 a.m."]], "qs": [{"id": "g0-0", "q": "Foreign customs can be ___ different from our own that they often surprise us.", "a": "so", "w": ["such", "too", "very"], "exp": "📒 so + adj. + that …；such + (a) adj. + N + that …（如此……以致於……）\nso + adj. + that …：如此……以致於……。", "hint": "so + adj. + that …；such + (a) adj. + N + that …（如此……以致於……）"}, {"id": "g0-1", "q": "It was ___ embarrassing experience that I just stood there.", "a": "such an", "w": ["so an", "so", "such"], "exp": "📒 so + adj. + that …；such + (a) adj. + N + that …（如此……以致於……）\nsuch + a / an + adj. + 名詞 + that …。", "hint": "so + adj. + that …；such + (a) adj. + N + that …（如此……以致於……）"}, {"id": "g0-2", "q": "This is known ___ culture shock.", "a": "as", "w": ["for", "to", "by"], "exp": "📒 be known as（被稱為……）\nbe known as + 名稱：被稱為……（be known for 是「因……而出名」）。", "hint": "be known as（被稱為……）"}, {"id": "g0-3", "q": "I ___ down the street when a soccer ball bounced toward me.", "a": "was walking", "w": ["am walking", "have walked", "walk"], "exp": "📒 過去進行式 was / were + V-ing + when + 過去式（正在……時，突然……）\n過去正在進行的動作（was walking）被另一個短暫動作（bounced）打斷。", "hint": "過去進行式 was / were + V-ing + when + 過去式（正在……時，突然……）"}, {"id": "g0-4", "q": "I just stood there, ___ like a dummy!", "a": "smiling", "w": ["smiled", "to smile", "smile"], "exp": "📒 分詞構句 …, V-ing（表同時發生的動作）\n分詞構句：逗點後用 V-ing 表示同時發生的動作。", "hint": "分詞構句 …, V-ing（表同時發生的動作）"}, {"id": "g0-5", "q": "Only the king, monks, and parents are allowed ___ a child’s head.", "a": "to touch", "w": ["touching", "touch", "touched"], "exp": "📒 be allowed to V（被允許……）\nbe allowed to V：被允許做……。", "hint": "be allowed to V（被允許……）"}, {"id": "g0-6", "q": "All you have to do ___ be open to new things.", "a": "is", "w": ["are", "do", "does"], "exp": "📒 All + S + have to do is (to) + 原形 V（某人只需要……）\nAll + S + have to do + is (to) + 原形 V；主詞 All 視為單數，用 is。", "hint": "All + S + have to do is (to) + 原形 V（某人只需要……）"}, {"id": "g0-7", "q": "It took me a week to get used to ___ dinner at ten.", "a": "eating", "w": ["eat", "ate", "be eaten"], "exp": "📒 get used to + N / V-ing（習慣於……；to 是介系詞）\nget used to + N / V-ing：習慣於……（to 是介系詞）。", "hint": "get used to + N / V-ing（習慣於……；to 是介系詞）"}, {"id": "g0-8", "q": "___ is common to be surprised by cultural differences.", "a": "It", "w": ["That", "This", "There"], "exp": "📒 It is + adj. + to V（虛主詞 it）\nIt is + adj. + to V：it 是虛主詞，真正主詞是 to V。", "hint": "It is + adj. + to V（虛主詞 it）"}, {"id": "g0-9", "q": "Spanish people usually have breakfast no ___ than 10 a.m.", "a": "earlier", "w": ["early", "earliest", "more early"], "exp": "📒 no earlier than + 時間（不早於……；最早……）\nno earlier than + 時間：不早於……；最早……。", "hint": "no earlier than + 時間（不早於……；最早……）"}]}, {"group": "Lesson 2　Wishing Upon a Star: The Walt Disney Story", "name": "Lesson 2　Wishing Upon a Star: The Walt Disney Story", "sub": "9 個文法", "short": "L2", "cards": [["現在完成式 have / has + p.p.（for + 一段時間）", "例：For many years, The Walt Disney Company has entertained millions of people."], ["In addition to + N / V-ing（除了……之外，還……）", "例：In addition to bringing joy to the public, the company has always had a meaningful message."], ["被動語態 be + p.p.", "例：This message is conveyed in the song “When You Wish Upon a Star.”"], ["Despite / In spite of + N / V-ing（儘管……）", "例：Despite facing many problems and failures, he did his best to overcome them.\n例：In spite of many challenges and difficulties, she finally proves herself."], ["do one’s best to V（盡全力去做……）", "例：He did his best to overcome them."], ["so that + S + can …（為了能夠……）", "例：Mulan dresses and acts like a boy so that she can join the military."], ["keep + O + from + V-ing（阻止……；使……免於……）", "例：She uses her intelligence to keep her true identity from being exposed."], ["make + O + 原形 V（使役動詞）", "例：We can also make our deepest wishes come true."], ["put + 心力 + into + V-ing（投入心力在……）", "例：All we need to do is put every possible effort into fulfilling our dreams."]], "qs": [{"id": "g1-0", "q": "For many years, Disney ___ millions of people around the world.", "a": "has entertained", "w": ["have entertained", "is entertaining", "entertain"], "exp": "📒 現在完成式 have / has + p.p.（for + 一段時間）\nfor + 一段時間，表示從過去持續到現在，用現在完成式；主詞 Disney 單數用 has。", "hint": "現在完成式 have / has + p.p.（for + 一段時間）"}, {"id": "g1-1", "q": "In addition to ___ joy to the public, the company has a meaningful message.", "a": "bringing", "w": ["bring", "brought", "brings"], "exp": "📒 In addition to + N / V-ing（除了……之外，還……）\nIn addition to + N / V-ing（to 是介系詞）。", "hint": "In addition to + N / V-ing（除了……之外，還……）"}, {"id": "g1-2", "q": "The song ___ at the beginning of most Disney movies.", "a": "is played", "w": ["plays", "is playing", "play"], "exp": "📒 被動語態 be + p.p.\n歌曲是「被」播放，用被動語態 be + p.p.。", "hint": "被動語態 be + p.p."}, {"id": "g1-3", "q": "___ facing many failures, Disney never gave up.", "a": "Despite", "w": ["Although", "Because", "In spite"], "exp": "📒 Despite / In spite of + N / V-ing（儘管……）\nDespite + N / V-ing：儘管……；Although 後面要接子句；In spite 後面要加 of。", "hint": "Despite / In spite of + N / V-ing（儘管……）"}, {"id": "g1-4", "q": "In spite ___ many challenges, Judy finally proves herself.", "a": "of", "w": ["with", "for", "to"], "exp": "📒 Despite / In spite of + N / V-ing（儘管……）\nin spite of + N / V-ing ＝ despite：儘管……。", "hint": "Despite / In spite of + N / V-ing（儘管……）"}, {"id": "g1-5", "q": "Walt Disney did his best ___ his problems.", "a": "to overcome", "w": ["overcoming", "overcome", "overcame"], "exp": "📒 do one’s best to V（盡全力去做……）\ndo one’s best to V：盡全力去做……。", "hint": "do one’s best to V（盡全力去做……）"}, {"id": "g1-6", "q": "Mulan dresses like a boy ___ she can join the military.", "a": "so that", "w": ["such that", "so as", "in order to"], "exp": "📒 so that + S + can …（為了能夠……）\nso that + S + can …：為了能夠……（in order to 後面接原形 V，不接子句）。", "hint": "so that + S + can …（為了能夠……）"}, {"id": "g1-7", "q": "She keeps her true identity from ___ exposed.", "a": "being", "w": ["be", "been", "to be"], "exp": "📒 keep + O + from + V-ing（阻止……；使……免於……）\nkeep + O + from + V-ing：使……免於……；被揭露用 being exposed。", "hint": "keep + O + from + V-ing（阻止……；使……免於……）"}, {"id": "g1-8", "q": "We can make our deepest wishes ___ true.", "a": "come", "w": ["to come", "coming", "came"], "exp": "📒 make + O + 原形 V（使役動詞）\n使役動詞 make + O + 原形 V。", "hint": "make + O + 原形 V（使役動詞）"}, {"id": "g1-9", "q": "Put every possible effort into ___ your dreams.", "a": "fulfilling", "w": ["fulfill", "fulfilled", "to fulfill"], "exp": "📒 put + 心力 + into + V-ing（投入心力在……）\nput + 心力 + into + V-ing（into 是介系詞）。", "hint": "put + 心力 + into + V-ing（投入心力在……）"}]}, {"group": "Lesson 3　Let Toys Be Toys", "name": "Lesson 3　Let Toys Be Toys", "sub": "9 個文法", "short": "L3", "cards": [["倒裝句：地方副詞片語 + V + S", "例：At the help desk stands an unhappy customer.\n例：Behind this thinking lies a potential problem."], ["It is (commonly) believed that + 子句（一般認為……）", "例：It is commonly believed that some toys are only for girls."], ["Though / Although + 子句（雖然；不與 but 連用）", "例：Though the shopper’s questions seem quite common, they actually reflect certain gender stereotypes."], ["while + 子句（而；表對比）", "例：Girls are taught to care about beauty, while boys are pushed to be brave."], ["非限定關係子句：, which …,（補充說明，不可用 that）", "例：Lego, which aims to remove gender bias from all its toys, has put an end to labeling its products."], ["put an end to + N / V-ing（終止……；to 是介系詞）", "例：Lego has put an end to labeling its products “for girls” or “for boys.”"], ["by + V-ing（藉由……）", "例：Girls are taught to care about beauty by playing with dolls or cooking sets."], ["avoid + V-ing（避免……）", "例：Parents can help by avoiding pushing their children into fixed gender roles."], ["動名詞（V-ing）當主詞，動詞用單數", "例：Taking them to a toy store without a girls’ or boys’ department might be just the place to begin!"]], "qs": [{"id": "g2-0", "q": "At the help desk ___ an unhappy customer.", "a": "stands", "w": ["stand", "standing", "is stand"], "exp": "📒 倒裝句：地方副詞片語 + V + S\n倒裝句：地方副詞片語放句首，動詞放主詞前；主詞 an unhappy customer 單數，用 stands。", "hint": "倒裝句：地方副詞片語 + V + S"}, {"id": "g2-1", "q": "Behind this thinking ___ a potential problem.", "a": "lies", "w": ["lie", "lying", "laid"], "exp": "📒 倒裝句：地方副詞片語 + V + S\n倒裝句：地方副詞片語 + V + S；主詞 a potential problem 單數，用 lies。", "hint": "倒裝句：地方副詞片語 + V + S"}, {"id": "g2-2", "q": "It is commonly ___ that some toys are only for girls.", "a": "believed", "w": ["believe", "believing", "belief"], "exp": "📒 It is (commonly) believed that + 子句（一般認為……）\nIt is (commonly) believed that + 子句：一般認為……。", "hint": "It is (commonly) believed that + 子句（一般認為……）"}, {"id": "g2-3", "q": "___ the shopper’s questions seem common, they reflect gender stereotypes.", "a": "Though", "w": ["But", "Despite", "However"], "exp": "📒 Though / Although + 子句（雖然；不與 but 連用）\nThough / Although + 子句：雖然……（不和 but 連用；Despite 後面不接子句）。", "hint": "Though / Although + 子句（雖然；不與 but 連用）"}, {"id": "g2-4", "q": "Girls are given dolls, ___ boys are given toy swords.", "a": "while", "w": ["during", "despite", "because of"], "exp": "📒 while + 子句（而；表對比）\nwhile + 子句：而；表對比（during / despite / because of 後面接名詞）。", "hint": "while + 子句（而；表對比）"}, {"id": "g2-5", "q": "Lego, ___ aims to remove gender bias, has stopped labeling its toys.", "a": "which", "w": ["that", "what", "it"], "exp": "📒 非限定關係子句：, which …,（補充說明，不可用 that）\n非限定關係子句（前後有逗點）只能用 which，不能用 that。", "hint": "非限定關係子句：, which …,（補充說明，不可用 that）"}, {"id": "g2-6", "q": "Lego has put an end to ___ its products “for girls” or “for boys.”", "a": "labeling", "w": ["label", "labeled", "labels"], "exp": "📒 put an end to + N / V-ing（終止……；to 是介系詞）\nput an end to + N / V-ing：終止……（to 是介系詞）。", "hint": "put an end to + N / V-ing（終止……；to 是介系詞）"}, {"id": "g2-7", "q": "Girls learn to care about beauty ___ playing with dolls.", "a": "by", "w": ["with", "in", "for"], "exp": "📒 by + V-ing（藉由……）\nby + V-ing：藉由……的方式。", "hint": "by + V-ing（藉由……）"}, {"id": "g2-8", "q": "Parents should avoid ___ their children into fixed gender roles.", "a": "pushing", "w": ["to push", "push", "pushed"], "exp": "📒 avoid + V-ing（避免……）\navoid + V-ing：避免做……。", "hint": "avoid + V-ing（避免……）"}, {"id": "g2-9", "q": "___ children to a toy store without gender departments is a good start.", "a": "Taking", "w": ["Take", "Took", "To taking"], "exp": "📒 動名詞（V-ing）當主詞，動詞用單數\n動名詞 V-ing 當主詞，動詞用單數 is。", "hint": "動名詞（V-ing）當主詞，動詞用單數"}]}, {"group": "Lesson 4　Ban-Doh: The Most Authentic Taiwanese Eating Experience", "name": "Lesson 4　Ban-Doh: The Most Authentic Taiwanese Eating Experience", "sub": "9 個文法", "short": "L4", "cards": [["動名詞（V-ing）當主詞，動詞用單數", "例：Taking part in a student exchange program has really opened my eyes."], ["one of the + 複數名詞 + 單數動詞（……之一）", "例：One of the highlights of my trip was when my host family invited me to a wedding banquet."], ["感官動詞 see + O + V-ing / 原形 V（看到……正在／做……）", "例：I saw people sitting at large round tables.\n例：I could see cooks and assistants working hard."], ["過去完成式 had + p.p.（比過去更早發生）", "例：A large tent had been put up to shelter the cheerful guests from the sun."], ["間接問句：疑問詞 + S + V", "例：I asked my host parents how it had first come about."], ["would + 原形 V（表過去的習慣：以前常常……）", "例：Everyone in the neighborhood would work together to arrange a ban-doh."], ["remember + V-ing（記得做過……）", "例：Older folks in Taiwan still remember seeing lines of people stroll home."], ["Although + 子句（雖然）", "例：Although it occupied nearly half the street, none of the passing vehicles or pedestrians seemed to mind."], ["none of + N（……都沒有）", "例：None of the passing vehicles or pedestrians seemed to mind."]], "qs": [{"id": "g3-0", "q": "Taking part in an exchange program ___ really opened my eyes.", "a": "has", "w": ["have", "are", "were"], "exp": "📒 動名詞（V-ing）當主詞，動詞用單數\n動名詞當主詞視為單數，用 has opened。", "hint": "動名詞（V-ing）當主詞，動詞用單數"}, {"id": "g3-1", "q": "One of the highlights of my trip ___ the wedding banquet.", "a": "was", "w": ["were", "are", "being"], "exp": "📒 one of the + 複數名詞 + 單數動詞（……之一）\none of the + 複數名詞：主詞是 one，動詞用單數 was。", "hint": "one of the + 複數名詞 + 單數動詞（……之一）"}, {"id": "g3-2", "q": "When I arrived, I saw people ___ at large round tables.", "a": "sitting", "w": ["sat", "to sit", "sits"], "exp": "📒 感官動詞 see + O + V-ing / 原形 V（看到……正在／做……）\n感官動詞 see + O + V-ing：看到某人正在做……。", "hint": "感官動詞 see + O + V-ing / 原形 V（看到……正在／做……）"}, {"id": "g3-3", "q": "I could see cooks and assistants ___ hard.", "a": "working", "w": ["worked", "to work", "works"], "exp": "📒 感官動詞 see + O + V-ing / 原形 V（看到……正在／做……）\n感官動詞 see + O + V-ing / 原形 V（不接 to V）。", "hint": "感官動詞 see + O + V-ing / 原形 V（看到……正在／做……）"}, {"id": "g3-4", "q": "When I arrived, a large tent ___ up already.", "a": "had been put", "w": ["has put", "puts", "had put"], "exp": "📒 過去完成式 had + p.p.（比過去更早發生）\n帳篷在我抵達「之前」已經被搭好：過去完成式被動 had been + p.p.。", "hint": "過去完成式 had + p.p.（比過去更早發生）"}, {"id": "g3-5", "q": "I asked my host parents how ___.", "a": "it had first come about", "w": ["had it first come about", "did it first come about", "it did first come about"], "exp": "📒 間接問句：疑問詞 + S + V\n間接問句用直述句語序：疑問詞 + 主詞 + 動詞。", "hint": "間接問句：疑問詞 + S + V"}, {"id": "g3-6", "q": "In the old days, everyone in the neighborhood ___ work together to arrange a ban-doh.", "a": "would", "w": ["will", "is", "has"], "exp": "📒 would + 原形 V（表過去的習慣：以前常常……）\nwould + 原形 V：表示過去的習慣（以前常常……）。", "hint": "would + 原形 V（表過去的習慣：以前常常……）"}, {"id": "g3-7", "q": "Older folks still remember ___ people stroll home with torches.", "a": "seeing", "w": ["to see", "see", "saw"], "exp": "📒 remember + V-ing（記得做過……）\nremember + V-ing：記得做過……（remember to V 是記得要去做）。", "hint": "remember + V-ing（記得做過……）"}, {"id": "g3-8", "q": "___ the tent occupied half the street, nobody seemed to mind.", "a": "Although", "w": ["But", "Despite", "However"], "exp": "📒 Although + 子句（雖然）\nAlthough + 子句：雖然……（Despite 後面不接子句）。", "hint": "Although + 子句（雖然）"}, {"id": "g3-9", "q": "___ of the passing pedestrians seemed to mind.", "a": "None", "w": ["No", "Nothing", "Nobody"], "exp": "📒 none of + N（……都沒有）\nnone of + 名詞：……都沒有（No / Nobody / Nothing 不接 of）。", "hint": "none of + N（……都沒有）"}]}, {"group": "Lesson 5　I No Longer Mind the Gap", "name": "Lesson 5　I No Longer Mind the Gap", "sub": "9 個文法", "short": "L5", "cards": [["Some … Others … Still others …（有些……，有些……，還有些……）", "例：Some passengers got off. Others rushed on to grab a seat. Still others made their way to the exits."], ["It seems / seemed like + 子句（似乎……）", "例：It seemed like she was simply... listening."], ["分詞構句 V-ing …, S + V（主動）", "例：Seeing her become slightly emotional, I pointed to a bench.\n例：Carrying my memories with me, I no longer mind the gap."], ["感官動詞 see / watch + O + 原形 V（看到……做……）", "例：I watched her get up and disappear slowly into the crowd."], ["stop + to V（停下來去做……）；比較：stop + V-ing（停止做……）", "例：I saw her stop to listen for the announcement."], ["非限定關係子句：, which …,", "例：The previous recording, which warned train passengers to watch their step, was of her late husband’s voice."], ["every time + 子句（每當……）", "例：Every time she missed him, she came to this station."], ["replace A with B（用 B 取代 A）", "例：The Underground had replaced her husband’s recording with a new system."], ["no longer（不再）", "例：I no longer mind the gap."]], "qs": [{"id": "g4-0", "q": "Some passengers got off. ___ rushed on to grab a seat. Still others made their way to the exits.", "a": "Others", "w": ["Other", "The other", "Another"], "exp": "📒 Some … Others … Still others …（有些……，有些……，還有些……）\nSome … Others … Still others …：有些……，有些……，還有些……。", "hint": "Some … Others … Still others …（有些……，有些……，還有些……）"}, {"id": "g4-1", "q": "It seemed ___ she was simply listening.", "a": "like", "w": ["such", "so", "very"], "exp": "📒 It seems / seemed like + 子句（似乎……）\nIt seems / seemed like + 子句：似乎……。", "hint": "It seems / seemed like + 子句（似乎……）"}, {"id": "g4-2", "q": "___ her become slightly emotional, I pointed to a bench.", "a": "Seeing", "w": ["Saw", "Seen", "To seeing"], "exp": "📒 分詞構句 V-ing …, S + V（主動）\n分詞構句：主詞 I 主動「看到」，用 V-ing。", "hint": "分詞構句 V-ing …, S + V（主動）"}, {"id": "g4-3", "q": "___ my memories with me, I no longer mind the gap.", "a": "Carrying", "w": ["Carried", "Carry", "To carrying"], "exp": "📒 分詞構句 V-ing …, S + V（主動）\n分詞構句：主詞 I 主動「帶著」回憶，用 V-ing。", "hint": "分詞構句 V-ing …, S + V（主動）"}, {"id": "g4-4", "q": "I watched her get up and ___ slowly into the crowd.", "a": "disappear", "w": ["disappeared", "to disappear", "disappears"], "exp": "📒 感官動詞 see / watch + O + 原形 V（看到……做……）\n感官動詞 watch + O + 原形 V；and 前後都用原形。", "hint": "感官動詞 see / watch + O + 原形 V（看到……做……）"}, {"id": "g4-5", "q": "I saw her stop ___ for the announcement.", "a": "to listen", "w": ["listening", "listened", "listen"], "exp": "📒 stop + to V（停下來去做……）；比較：stop + V-ing（停止做……）\nstop + to V：停下來去做……；stop + V-ing 是停止做……（意思不同）。", "hint": "stop + to V（停下來去做……）；比較：stop + V-ing（停止做……）"}, {"id": "g4-6", "q": "The previous recording, ___ warned passengers to watch their step, was of her husband’s voice.", "a": "which", "w": ["that", "who", "what"], "exp": "📒 非限定關係子句：, which …,\n非限定關係子句（前後有逗點），先行詞是物，用 which。", "hint": "非限定關係子句：, which …,"}, {"id": "g4-7", "q": "___ she missed him, she came to this station.", "a": "Every time", "w": ["Every times", "Each times", "All time"], "exp": "📒 every time + 子句（每當……）\nevery time + 子句：每當……（time 用單數）。", "hint": "every time + 子句（每當……）"}, {"id": "g4-8", "q": "The Underground replaced her husband’s recording ___ a new system.", "a": "with", "w": ["to", "of", "at"], "exp": "📒 replace A with B（用 B 取代 A）\nreplace A with B：用 B 取代 A。", "hint": "replace A with B（用 B 取代 A）"}, {"id": "g4-9", "q": "Carrying my memories with me, I ___ mind the gap.", "a": "no longer", "w": ["not longer", "no more longer", "any longer"], "exp": "📒 no longer（不再）\nno longer ＝ not … any longer：不再。", "hint": "no longer（不再）"}]}, {"group": "Lesson 6　Having Fun with Change", "name": "Lesson 6　Having Fun with Change", "sub": "10 個文法", "short": "L6", "cards": [["關係代名詞 that（引導形容詞子句）", "例：Most people have habits or behaviors that they would like to change for the better."], ["tell + O + (not) to V（叫某人（不要）做……）", "例：People often ignore the “red man” light signal that tells them not to cross."], ["Instead of + V-ing（不……，反而……）", "例：Instead of standing still, a new “red man” started to dance."], ["進行式被動 was / were being + p.p.（當時正被……）", "例：The red man’s dance moves were actually being performed by someone in a nearby booth."], ["分裂句 It is / was … that …（強調句）", "例：It was by adding a little fun to people’s daily routine that the experiment was successful.\n例：It was the musical stairs that had motivated people to make the change."], ["使役動詞 have + O + 原形 V", "例：An experiment was conducted with the goal of having people use the stairs."], ["A rather than B（是 A 而不是 B）", "例：… having people use the stairs rather than the escalator."], ["感嘆句 What + a / an + (adj.) + N + S + V!", "例：What a difference it made!"], ["The number of + 複數名詞 + 單數動詞（……的數量）", "例：The number of people who chose the stairs over the escalator went up by 66%."], ["end up + V-ing（最後……）", "例：Most people end up joining in the fun."]], "qs": [{"id": "g5-0", "q": "Most people have habits ___ they would like to change.", "a": "that", "w": ["what", "who", "where"], "exp": "📒 關係代名詞 that（引導形容詞子句）\n關係代名詞 that 代替前面的 habits（物），引導形容詞子句。", "hint": "關係代名詞 that（引導形容詞子句）"}, {"id": "g5-1", "q": "The “red man” signal tells people ___ cross.", "a": "not to", "w": ["don’t", "no to", "not"], "exp": "📒 tell + O + (not) to V（叫某人（不要）做……）\ntell + O + not to V：叫某人不要做……。", "hint": "tell + O + (not) to V（叫某人（不要）做……）"}, {"id": "g5-2", "q": "Instead of ___ still, the new “red man” started to dance.", "a": "standing", "w": ["stand", "stood", "to stand"], "exp": "📒 Instead of + V-ing（不……，反而……）\ninstead of + V-ing：不……，反而……（of 是介系詞）。", "hint": "Instead of + V-ing（不……，反而……）"}, {"id": "g5-3", "q": "The dance moves ___ by someone in a nearby booth.", "a": "were being performed", "w": ["were performing", "was being performed", "being performed"], "exp": "📒 進行式被動 was / were being + p.p.（當時正被……）\n當時「正在被」表演：進行式被動 were being + p.p.；主詞 moves 是複數。", "hint": "進行式被動 was / were being + p.p.（當時正被……）"}, {"id": "g5-4", "q": "It was the musical stairs ___ had motivated people to make the change.", "a": "that", "w": ["what", "where", "when"], "exp": "📒 分裂句 It is / was … that …（強調句）\n分裂句 It was + 強調部分 + that …。", "hint": "分裂句 It is / was … that …（強調句）"}, {"id": "g5-5", "q": "The goal was to have people ___ the stairs.", "a": "use", "w": ["to use", "uses", "used"], "exp": "📒 使役動詞 have + O + 原形 V\n使役動詞 have + O + 原形 V。", "hint": "使役動詞 have + O + 原形 V"}, {"id": "g5-6", "q": "Many people used the stairs rather ___ the escalator.", "a": "than", "w": ["then", "that", "as"], "exp": "📒 A rather than B（是 A 而不是 B）\nA rather than B：是 A 而不是 B。", "hint": "A rather than B（是 A 而不是 B）"}, {"id": "g5-7", "q": "___ difference it made!", "a": "What a", "w": ["How a", "What", "How"], "exp": "📒 感嘆句 What + a / an + (adj.) + N + S + V!\n感嘆句 What + a / an + (adj.) + 單數名詞 + S + V!", "hint": "感嘆句 What + a / an + (adj.) + N + S + V!"}, {"id": "g5-8", "q": "The number of people using the stairs ___ every day.", "a": "increases", "w": ["increase", "are increasing", "have increased"], "exp": "📒 The number of + 複數名詞 + 單數動詞（……的數量）\nThe number of + 複數名詞：主詞是 the number，動詞用單數。", "hint": "The number of + 複數名詞 + 單數動詞（……的數量）"}, {"id": "g5-9", "q": "Most people end up ___ in the fun.", "a": "joining", "w": ["to join", "join", "joined"], "exp": "📒 end up + V-ing（最後……）\nend up + V-ing：最後……。", "hint": "end up + V-ing（最後……）"}]}], "certName": "巡迴證書", "certEn": "CERTIFICATE · B3 L1–L6 GRAMMAR ROCK TOUR"};
+/* DATA.stages[i] = {group, name, cards:[[標題,說明]], qs:[{id,q,a,w:[錯誤選項],pool:[候選錯誤選項],exp,hint}]} */
+const ST=DATA.stages, NS=ST.length, TOTAL=ST.reduce((a,s)=>a+s.qs.length,0);
+const QBY={};ST.forEach((s,i)=>s.qs.forEach(q=>{q.s=i;QBY[q.id]=q}));
+const GROUPS=[...new Set(ST.map(s=>s.group))];
+
+/* ============ 存檔 ============ */
+const KEY=DATA.key;
+let S=load();
+function blank(){return{cls:"",seat:"",name:"",stages:ST.map(()=>({best:-1,first:-1,started:false,stars:0})),wrong:{},drill:{runs:0,answered:0,mastered:0},music:true}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stages&&s.stages.length===NS){s.drill=s.drill||{runs:0,answered:0,mastered:0};for(const id in s.wrong)if(!QBY[id])delete s.wrong[id];return s}}catch(e){}return blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ============ 畫面 ============ */
+const $=id=>document.getElementById(id);
+function show(id){$("pop").classList.remove("go");document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{sfx("tap");goMap()});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const blankify=s=>esc(s).replace("___",'<span style="color:var(--amp)">＿＿＿</span>');
+function pop(t,c){const p=$("pop");p.textContent=t;p.style.color=c||"var(--amp)";p.classList.remove("go");void p.offsetWidth;p.classList.add("go")}
+
+/* ============ 開始 ============ */
+if(S.name){$("cls").value=S.cls;$("seat").value=S.seat;$("name").value=S.name;$("reset").style.display="block";$("go").textContent="🤘 繼續巡迴"}
+$("go").onclick=()=>{
+  const c=$("cls").value.trim(),s=$("seat").value.trim(),n=$("name").value.trim();
+  if(!c||!s||!n){$("err").textContent="請填好班級、座號和姓名";return}
+  if(S.name&&(S.name!==n||S.cls!==c||S.seat!==s)&&S.stages.some(x=>x.started)){
+    if(!confirm("這台裝置上有「"+S.name+"」的紀錄。要清除並用新名字開始嗎？"))return;
+    const m=S.music;S=blank();S.music=m}
+  S.cls=c;S.seat=s;S.name=n;save();
+  Music.start();goMap()};
+$("reset").onclick=()=>{if(confirm("確定清除這台裝置上的所有紀錄？")){const m=S.music;S=blank();S.music=m;save();["cls","seat","name"].forEach(i=>$(i).value="");$("reset").style.display="none";$("go").textContent="🤘 開始巡迴"}};
+
+/* ============ 路線 ============ */
+const passed=i=>S.stages[i].best>=7;
+const played=i=>S.stages[i].best>=0;
+const nextStage=i=>{for(let k=1;k<=NS;k++){const j=(i+k)%NS;if(!played(j))return j}return -1};
+function goMap(){
+  $("who").textContent=`${S.cls} 班 ${S.seat} 號 ${S.name}`;
+  const box=$("stages");box.innerHTML="";let g=null;
+  ST.forEach((L,i)=>{
+    if(L.group!==g){g=L.group;const h=document.createElement("div");h.className="group";h.textContent=g;box.appendChild(h)}
+    const st=S.stages[i],b=document.createElement("button");
+    b.className="stage"+(passed(i)?" done":"");
+    const stars=st.best<0?"":"★".repeat(st.stars)+"☆".repeat(3-st.stars);
+    b.innerHTML=`<span class="no">${i+1}</span><span class="t"><b>${esc(L.name)}</b><small>${esc(L.sub||"")}${L.sub?"｜":""}${st.best<0?"尚未演出":"最佳 "+st.best+" / "+L.qs.length}${passed(i)?"｜🎵 金唱片":""}</small></span><span class="stars">${stars}</span>`;
+    b.onclick=()=>{sfx("tap");openPre(i)};
+    box.appendChild(b)});
+  const n=Object.keys(S.wrong).length;$("wbadge").textContent=n;$("wbadge").style.display=n?"inline-block":"none";
+  const left=S.stages.filter((_,i)=>!played(i)).length;
+  $("toCert").textContent=left?`🏆 證書（還有 ${left} 關沒玩）`:"🏆 領取證書";
+  show("s-map")}
+$("toReh").onclick=()=>{sfx("tap");openReh(0)};
+$("toWrong").onclick=()=>{sfx("tap");openWrong(-1)};
+$("toCert").onclick=()=>{sfx("tap");openCert()};
+$("toVerify").onclick=e=>{e.preventDefault();openVerify()};
+
+/* ============ 排練 ============ */
+let stageNo=0;
+function cardsHTML(i){return ST[i].cards.map((c,k)=>`<div class="gcard"><b>${k+1}. ${esc(c[0])}</b>${c[1]?`<div>${esc(c[1]).replace(/\n/g,"<br>")}</div>`:""}</div>`).join("")}
+function openPre(i){stageNo=i;$("preTitle").textContent=`第 ${i+1} 關　${ST[i].name}`;$("preCards").innerHTML=cardsHTML(i);$("preGo").textContent=`🎤 上台演出（${ST[i].qs.length} 題）`;show("s-pre")}
+$("preBack").onclick=()=>{sfx("tap");goMap()};
+$("preGo").onclick=()=>{sfx("tap");startStage(stageNo)};
+
+/* ============ 演出 ============ */
+let G=null;
+for(let i=0;i<14;i++)$("crowd").appendChild(document.createElement("i"));
+function startStage(i){
+  const st=S.stages[i];const isFirst=!st.started;
+  if(isFirst){st.started=true;st.first=0;save()}
+  G={mode:"stage",stage:i,list:shuffle(ST[i].qs),idx:0,correct:0,score:0,combo:0,first:isFirst,encore:Math.floor(Math.random()*ST[i].qs.length),pick:1,hint:1,done:false};
+  $("power").style.display="flex";$("quit").textContent="離開這一關";
+  show("s-play");Music.start();renderQ()}
+function startDrill(stage){
+  let ids=Object.keys(S.wrong);if(stage>=0)ids=ids.filter(id=>QBY[id].s===stage);
+  if(!ids.length){pop("沒有錯題 🎉");return}
+  S.drill.runs++;save();
+  G={mode:"drill",stage,list:shuffle(ids.map(id=>QBY[id])),idx:0,correct:0,score:0,combo:0,first:false,encore:-1,pick:0,hint:0,done:false};
+  $("power").style.display="none";$("quit").textContent="結束重練";
+  show("s-play");Music.start();renderQ()}
+function wrongsOf(q){return q.w?q.w.slice():shuffle(q.pool).slice(0,3)}
+function renderQ(){
+  G.done=false;
+  const q=G.list[G.idx],n=G.list.length;
+  $("hq").textContent=`${G.idx+1} / ${n}`;$("hs").textContent="⭐ "+G.score;$("hc").textContent="🔥 x"+G.combo;
+  $("hb").style.width=(G.idx/n*100)+"%";
+  $("enc").style.display=G.idx===G.encore?"block":"none";
+  $("qpt").textContent=(G.mode==="drill"?"錯題重練｜":"")+`第 ${q.s+1} 關　${ST[q.s].name}`+(q.tag?`｜${q.tag}`:"");
+  $("qt").innerHTML=blankify(q.q);$("qt").classList.toggle("cardq",!!q.big);
+  const opts=shuffle([q.a,...wrongsOf(q)]);const box=$("qo");box.innerHTML="";box.classList.remove("locked");
+  opts.forEach((o,k)=>{const b=document.createElement("button");b.className="opt";b.innerHTML=`<b>${"ABCD"[k]}</b><span>${esc(o)}</span>`;b.dataset.v=o;b.onclick=()=>answer(b,o);box.appendChild(b)});
+  $("pPick").disabled=!G.pick;$("pHint").disabled=!G.hint;
+  $("qe").style.display="none";$("next").style.display="none";crowd()}
+function crowd(){const h=Math.min(1,.15+G.combo*.12);[...$("crowd").children].forEach(b=>b.style.height=(15+Math.random()*85*h)+"%");$("crowd").classList.toggle("hype",G.combo>=3)}
+$("pPick").onclick=()=>{if(!G.pick||G.done)return;G.pick=0;$("pPick").disabled=true;sfx("tap");
+  const q=G.list[G.idx];shuffle([...$("qo").children].filter(b=>b.dataset.v!==q.a)).slice(0,2).forEach(b=>b.classList.add("gone"))};
+$("pHint").onclick=()=>{if(!G.hint||G.done)return;G.hint=0;$("pHint").disabled=true;sfx("tap");
+  $("qpt").textContent="📒 小抄："+G.list[G.idx].hint};
+function answer(btn,v){
+  if(G.done)return;G.done=true;
+  const q=G.list[G.idx],ok=v===q.a;
+  $("qo").classList.add("locked");
+  [...$("qo").children].forEach(b=>{if(b.dataset.v===q.a)b.classList.add("right")});
+  if(ok){
+    G.correct++;G.combo++;
+    let pts=100+Math.min(5,G.combo-1)*20;if(G.idx===G.encore)pts*=2;G.score+=pts;
+    sfx("good");pop(G.combo>=3?`🔥 ${G.combo} 連擊！+${pts}`:`+${pts}`,"#2ee59d");
+    if(G.mode==="drill"){delete S.wrong[q.id];S.drill.mastered++}
+  }else{
+    btn.classList.add("wrong");G.combo=0;sfx("bad");pop("✗","#ff4d4d");
+    S.wrong[q.id]=(S.wrong[q.id]||0)+1;
+  }
+  if(G.mode==="drill")S.drill.answered++;
+  if(G.mode==="stage"&&G.first){S.stages[G.stage].first=G.correct}
+  save();
+  const e=$("qe");e.className="exp"+(ok?"":" miss");
+  e.innerHTML=`<b class="${ok?"ok":"bad"}">${ok?"✔ 答對了！":"✘ 正解："+esc(q.a)}</b><br>${esc(q.exp).replace(/\n/g,"<br>")}${ok||G.mode==="drill"?"":"<br><small style='color:var(--mute)'>已收進錯題本</small>"}`;
+  e.style.display="block";
+  $("hs").textContent="⭐ "+G.score;$("hc").textContent="🔥 x"+G.combo;crowd();
+  $("next").textContent=G.idx===G.list.length-1?"看結果 ▶":"下一題 ▶";$("next").style.display="block";
+  setTimeout(()=>$("next").scrollIntoView({behavior:"smooth",block:"nearest"}),50)}
+$("next").onclick=()=>{sfx("tap");G.idx++;if(G.idx>=G.list.length)finish();else renderQ()};
+$("quit").onclick=()=>{
+  if(G.mode==="stage"&&G.idx<G.list.length-1&&!confirm(G.first?"第一次演出中途離開，剩下的題目會算答錯（第一次成績）。確定離開？":"確定離開？這次的分數不會保留。"))return;
+  if(G.mode==="stage")G.first=false;
+  sfx("tap");goMap()};
+
+/* ============ 結果 ============ */
+function finish(){
+  const n=G.list.length;
+  if(G.mode==="drill"){
+    $("rTitle").textContent="🔁 錯題重練完成";$("rRec").innerHTML="";$("rStars").textContent="";
+    $("rScore").innerHTML=`${G.correct}<small> / ${n}</small>`;
+    const left=Object.keys(S.wrong).length;
+    $("rMsg").textContent=(left?`錯題本還剩 ${left} 題，再練一次吧！`:"錯題本清空了，太強了 🤘")+"　這次重練已記錄在證書上。";
+    const L=G.stage,nx=L>=0?nextStage(L):-2;
+    $("rNext").style.display=L>=0?"block":"none";$("rNext").textContent=nx>=0?`下一關：第 ${nx+1} 關 ▶`:"🏆 領取證書";
+    $("rNext").onclick=()=>{sfx("tap");if(nx>=0)openPre(nx);else openCert()};
+    const lw=Object.keys(S.wrong).filter(id=>L<0||QBY[id].s===L).length;
+    $("rWrong").style.display=lw?"block":"none";$("rWrong").textContent=`🔁 再練一次錯題（${lw} 題）`;$("rWrong").onclick=()=>{sfx("tap");startDrill(L)};
+    $("rRetry").textContent=L>=0?"🎤 再演一次這一關":"📒 看錯題本";$("rRetry").onclick=()=>{sfx("tap");if(L>=0)openPre(L);else openWrong(-1)};
+    show("s-res");sfx(G.correct===n?"win":"tap");return}
+  const i=G.stage,st=S.stages[i],c=G.correct;
+  const stars=c>=n?3:c>=n-1?2:c>=7?1:0;
+  if(c>st.best)st.best=c;if(stars>st.stars)st.stars=stars;
+  G.first=false;save();
+  const pass=c>=7;
+  $("rTitle").textContent=pass?`🎉 第 ${i+1} 關 演出成功！`:`💪 第 ${i+1} 關 演出結束`;
+  $("rRec").innerHTML=pass?'<div class="record"></div><div style="color:var(--amp);font-size:14px">獲得金唱片</div>':"";
+  $("rStars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
+  $("rScore").innerHTML=`${c}<small> / ${n}　⭐${G.score}</small>`;
+  $("rMsg").textContent=pass?(c===n?"全對！台下觀眾瘋狂尖叫 🤘":"想拿三顆星可以再挑戰！"):"答對 7 題可以拿金唱片。先把錯題練一練吧！";
+  const nx=nextStage(i);
+  $("rNext").style.display="block";$("rNext").textContent=nx>=0?`下一關：第 ${nx+1} 關 ▶`:"🏆 領取證書";
+  $("rNext").onclick=()=>{sfx("tap");if(nx>=0)openPre(nx);else openCert()};
+  $("rRetry").textContent="🔁 再演一次這一關";$("rRetry").onclick=()=>{sfx("tap");openPre(i)};
+  const nw=Object.keys(S.wrong).filter(id=>QBY[id].s===i).length;
+  $("rWrong").style.display=nw?"block":"none";$("rWrong").textContent=`🔁 馬上重練這一關的錯題（${nw} 題）`;$("rWrong").onclick=()=>{sfx("tap");startDrill(i)};
+  if(nw)$("rMsg").textContent+="　錯題重練會記錄在證書上喔！";
+  show("s-res");sfx(pass?"win":"bad")}
+$("rMap").onclick=()=>{sfx("tap");goMap()};
+
+/* ============ 排練室／錯題本 ============ */
+function tabs(el,sel,onPick,withAll){
+  el.innerHTML="";const items=(withAll?[[-1,"全部"]]:[]).concat(ST.map((_,i)=>[i,ST[i].short||String(i+1)]));
+  items.forEach(([v,t])=>{const b=document.createElement("button");b.textContent=t;b.className=v===sel?"on":"";b.onclick=()=>{sfx("tap");onPick(v)};el.appendChild(b)})}
+function openReh(i){tabs($("rehTabs"),i,openReh,false);$("rehCards").innerHTML=`<p class="sub" style="margin-bottom:10px">第 ${i+1} 關　${esc(ST[i].name)}</p>`+cardsHTML(i)+`<button class="btn" onclick="sfx('tap');openPre(${i})">🎤 上台挑戰這一關</button>`;show("s-reh")}
+let wSel=-1;
+function openWrong(i){wSel=i;tabs($("wTabs"),i,openWrong,true);
+  let ids=Object.keys(S.wrong).sort((a,b)=>QBY[a].s-QBY[b].s);
+  if(i>=0)ids=ids.filter(id=>QBY[id].s===i);
+  $("drill").disabled=!ids.length;$("drill").textContent=ids.length?`🔁 錯題重練（${ids.length} 題）`:"🔁 錯題重練";
+  $("wList").innerHTML=ids.length?ids.map(id=>{const q=QBY[id];
+    return`<div class="wq"><small>第 ${q.s+1} 關｜${esc(ST[q.s].name)}｜錯 ${S.wrong[id]} 次</small><br>${blankify(q.q)}<br><span class="ans">✔ ${esc(q.a)}</span><br>${esc(q.exp).replace(/\n/g,"<br>")}</div>`}).join(""):'<div class="empty">目前沒有錯題 🎉</div>';
+  show("s-wrong")}
+$("drill").onclick=()=>{sfx("tap");startDrill(wSel)};
+
+/* ============ 證書 ============ */
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}let h2=h^0x5bd1e995;h2=Math.imul(h2^(h2>>>13),0x85ebca6b)>>>0;return((h>>>0).toString(36)+h2.toString(36)).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6).padEnd(6,"X")}
+const codeOf=(c,s,n,f,b,da,dm)=>hash([DATA.salt,c.trim(),s.trim(),n.trim(),f,b,da,dm].join("|"));
+function openCert(){
+  if(!S.stages.every((_,i)=>played(i))){$("certBox").innerHTML=`<div class="card center"><h2>🏆 證書還沒解鎖</h2><p class="sub">每一關都玩過一次就能領證書。</p>${ST.map((L,i)=>`<div class="gcard" style="text-align:left">${played(i)?"✅":"⬜"} 第 ${i+1} 關　${esc(L.name)}　${S.stages[i].best<0?"尚未演出":"最佳 "+S.stages[i].best+" / "+L.qs.length}</div>`).join("")}</div>`;show("s-cert");return}
+  const sum=f=>S.stages.reduce((a,s)=>a+f(s),0);
+  const first=sum(s=>Math.max(0,s.first)),best=sum(s=>s.best),stars=sum(s=>s.stars);
+  const d=new Date(),ds=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  const D=S.drill,left=Object.keys(S.wrong).length;
+  const drillTxt=D.answered?`✅ 有重練：練了 ${D.runs} 次・共 ${D.answered} 題・練到答對 ${D.mastered} 題`:(left?`❌ 沒有重練（有 ${left} 題錯題沒練）`:"🎯 全部答對，不需要重練");
+  const drillCls=D.answered?"yes":(left?"no":"");
+  const code=codeOf(S.cls,S.seat,S.name,first,best,D.answered,D.mastered);
+  const rows=GROUPS.map(g=>{const idx=ST.map((s,i)=>s.group===g?i:-1).filter(i=>i>=0);
+    const tq=idx.reduce((a,i)=>a+ST[i].qs.length,0),f=idx.reduce((a,i)=>a+Math.max(0,S.stages[i].first),0),b=idx.reduce((a,i)=>a+S.stages[i].best,0),st=idx.reduce((a,i)=>a+S.stages[i].stars,0);
+    return`<tr><td>${esc(g.split("　")[0])}</td><td>第一次 ${f}／最佳 ${b}（共 ${tq}）　⭐${st}</td></tr>`}).join("");
+  $("certBox").innerHTML=`<div class="cert"><div class="seal">🎸<br>ROCK<br>STAR</div>
+  <h2>${esc(DATA.certName)}</h2><div class="en">${esc(DATA.certEn)}</div>
+  <div class="who">${esc(S.name)}</div><div class="meta">${esc(S.cls)} 班　${esc(S.seat)} 號</div>
+  <div class="score"><div><b>${Math.round(first/TOTAL*100)}</b><span>第一次成績<br>${first} / ${TOTAL} 題</span></div><div><b>${Math.round(best/TOTAL*100)}</b><span>最佳成績<br>${best} / ${TOTAL} 題</span></div></div>
+  <table>${rows}</table>
+  <div class="drillrec ${drillCls}">📒 錯題重練紀錄<b>${drillTxt}</b><span>錯題本剩 ${left} 題　｜　⭐ 星星 ${stars} / ${NS*3}</span></div>
+  <div class="code">驗證碼 <b>${code}</b><br>${ds}</div></div>
+  <p class="tip">📸 請截圖這張證書，交給老師登記成績</p>
+  <p class="sub center" style="margin-top:8px">錯題重練會記錄在證書上，老師會看。練完再回來，證書會自動更新。</p>
+  <button class="btn ghost" onclick="sfx('tap');openWrong(-1)">📒 繼續複習錯題</button>`;
+  show("s-cert");sfx("win")}
+
+/* ============ 老師驗證 ============ */
+function openVerify(){$("vr").textContent="";show("s-ver")}
+$("vgo").onclick=()=>{const k=codeOf($("vc").value,$("vs").value,$("vn").value,Number($("vf").value),Number($("vb").value),Number($("vda").value||0),Number($("vdm").value||0));
+  const ok=k===$("vk").value.trim().toUpperCase();$("vr").innerHTML=ok?'<span class="ok">✅ 驗證碼相符</span>':'<span class="bad">❌ 不相符，資料或分數可能被改過</span>'};
+
+/* ============ 音樂：太鼓搖滾（Web Audio 即時合成） ============ */
+let AC=null,master=null,noiseBuf=null;
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createGain();master.gain.value=.5;const comp=AC.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=6;comp.ratio.value=12;comp.attack.value=.002;comp.release.value=.15;master.connect(comp);comp.connect(AC.destination);
+  noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(AC.state==="suspended")AC.resume();return AC}
+function env(g,t,a,peak,dec){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function noise(t,dur,hp,peak,dest){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type="highpass";f.frequency.value=hp;const g=AC.createGain();env(g,t,.002,peak,dur);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+.05)}
+function tone(t,type,f0,f1,dur,peak,dest){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=AC.createGain();env(g,t,.003,peak,dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)}
+const Music={on:false,timer:null,step:0,next:0,bus:null,
+  start(){if(!S.music){ui();return}const a=ac();if(!a||this.on){ui();return}
+    this.on=true;this.bus=AC.createGain();this.bus.gain.value=.55;this.bus.connect(master);this.step=0;this.next=AC.currentTime+.08;
+    this.timer=setInterval(()=>this.tick(),25);ui()},
+  stop(){this.on=false;clearInterval(this.timer);if(this.bus){const b=this.bus;b.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>b.disconnect(),400)}ui()},
+  tick(){const spb=60/184/4;while(this.next<AC.currentTime+.12){this.play(this.step,this.next);this.next+=spb;this.step++}},
+  play(st,t){const s=st%16,bar=Math.floor(st/16)%8,B=this.bus;
+    /* 太鼓譜：D=咚（鼓面）、K=咔（鼓邊）、O=大太鼓、.=休息 */
+    const P=["D..D..K.D.D.K.K.","D.K.D.K.DDD.K.D.","D..D..K.D.D.K.K.","D.K.DDK.D.K.DKDK",
+             "D..D..K.D.D.K.K.","D.K.D.K.DDD.K.D.","D.D.K.D.D.K.D.KK","D.D.DDDDDDDDO.K."][bar];
+    const c=P[s],fill=bar===7&&s>=4;
+    if(s===0&&bar%4===0){Taiko.odaiko(t,B,1.9);Taiko.don(t,B,1.3);noise(t,1.4,4500,.65,B)}
+    if(c==="D")Taiko.don(t,B,s%4===0?1:.75);
+    if(c==="K")Taiko.ka(t,B,.8);
+    if(c==="O"){Taiko.odaiko(t,B,1.9);Taiko.don(t,B,1.3);noise(t,1.4,4500,.65,B)}
+    if(s%2===0)Taiko.shime(t,B,s%4===0?.3:.18);
+    /* 搖滾：小鼓反拍＋腳踏鈸＋電吉他強力和弦 */
+    if(!fill&&(s===4||s===12)){noise(t,.17,1300,.5,B);tone(t,"triangle",200,130,.09,.3,B)}
+    if(!fill&&s%2===0)noise(t,.03,7500,s%4===0?.16:.09,B);
+    if(!fill&&s%2===0){const R=[[82.4,82.4,82.4,82.4,82.4,82.4,98,110],[82.4,82.4,82.4,82.4,73.4,73.4,98,98],[110,110,110,110,98,98,82.4,82.4],[82.4,82.4,123.5,123.5,110,110,98,98]][bar%4];
+      Gtr.chord(t,R[s/2],B)}
+    if(bar===7&&s===12)Gtr.chord(t,82.4,B,.9)}
+};
+let dist=null;
+function distNode(dest){if(dist)return dist;const ws=AC.createWaveShaper(),n=512,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=Math.tanh(x*5)}ws.curve=c;const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1400;const g=AC.createGain();g.gain.value=.55;ws.connect(lp);lp.connect(g);g.connect(dest);dist=ws;return ws}
+const Gtr={chord(t,f,dest,len){const d=distNode(master),L=len||.16;
+  [f,f*1.5,f*2].forEach((ff,i)=>{const o=AC.createOscillator();o.type="sawtooth";o.frequency.value=ff;const g=AC.createGain();env(g,t,.003,i?.09:.14,L);o.connect(g);g.connect(d);o.start(t);o.stop(t+L+.05)})}
+};
+const Taiko={
+  don(t,d,v){tone(t,"sine",170,72,.32,.95*v,d);tone(t,"triangle",120,60,.38,.5*v,d);
+    const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=900;const g=AC.createGain();env(g,t,.001,.45*v,.04);s.connect(f);f.connect(g);g.connect(d);s.start(t);s.stop(t+.1)},
+  ka(t,d,v){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=2600;f.Q.value=4;const g=AC.createGain();env(g,t,.001,.9*v,.035);s.connect(f);f.connect(g);g.connect(d);s.start(t);s.stop(t+.08);
+    tone(t,"square",1150,900,.025,.18*v,d)},
+  shime(t,d,v){tone(t,"triangle",460,330,.07,v,d)},
+  odaiko(t,d,v){tone(t,"sine",95,38,1.1,1*v,d);tone(t,"sine",62,34,1.3,.6*v,d);
+    const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=350;const g=AC.createGain();env(g,t,.002,.5*v,.12);s.connect(f);f.connect(g);g.connect(d);s.start(t);s.stop(t+.2)}
+};
+function ui(){document.querySelectorAll("[data-music]").forEach(b=>{const short=b.closest(".hud");b.textContent=(S.music?"🔊":"🔇")+(short?"":" 音樂")})}
+document.querySelectorAll("[data-music]").forEach(b=>b.onclick=()=>{S.music=!S.music;save();if(S.music)Music.start();else Music.stop()});
+function sfx(k){const a=ac();if(!a)return;const t=AC.currentTime;
+  if(k==="tap")Taiko.ka(t,master,.4);
+  if(k==="good"){Taiko.don(t,master,1);Taiko.ka(t+.11,master,.9)}
+  if(k==="bad"){Taiko.ka(t,master,.6);Taiko.ka(t+.08,master,.4);tone(t,"sawtooth",150,70,.3,.15,master)}
+  if(k==="win"){[0,.12,.24].forEach(d=>Taiko.don(t+d,master,1));[.36,.44,.52].forEach(d=>Taiko.ka(t+d,master,.9));Taiko.odaiko(t+.62,master,1);Taiko.don(t+.62,master,1)}}
+document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(Music.on)AC.resume()});
+ui();
+</script>
+</body>
+</html>
