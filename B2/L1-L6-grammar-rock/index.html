@@ -110,6 +110,9 @@ input:focus{border-color:var(--amp)}
 .cert .drillrec{margin-top:12px;text-align:center;background:#f1e9d3;border-radius:12px;padding:8px 10px;font-size:13px;color:#5b5444}
 .cert .drillrec b{display:block;font-size:17px;color:#1d6b3a;margin:2px 0}
 .cert .drillrec span{font-size:12px}
+.cert .drillrec.yes{background:#dff3e4;border:2px solid #1d6b3a}
+.cert .drillrec.no{background:#f8e1e1;border:2px solid #a3142c}
+.cert .drillrec.no b{color:#a3142c}
 .cert .code{margin-top:12px;text-align:center;font-size:13px;color:#5b5444}
 .cert .code b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;letter-spacing:3px;color:#1d1a14}
 .cert .seal{position:absolute;left:50%;top:10px;margin-left:-24px;width:48px;height:48px;border-radius:50%;background:#8a1c2b;color:#fbf7ec;display:grid;place-items:center;font-size:9px;font-weight:800;transform:rotate(-12deg);text-align:center;line-height:1.1}
@@ -551,13 +554,16 @@ function openCert(){
   if(!all){$("certBox").innerHTML=`<div class="card center"><h2>🏆 證書還沒解鎖</h2><p class="sub">六站都要答對 7 題以上才能領證書。</p>${S.stages.map((st,i)=>`<div class="gcard" style="text-align:left">${passed(i)?"✅":"⬜"} Lesson ${i+1}　${st.best<0?"尚未演出":"最佳 "+st.best+" / 10"}</div>`).join("")}</div>`;show("s-cert");return}
   const first=S.stages.reduce((a,s)=>a+Math.max(0,s.first),0),best=S.stages.reduce((a,s)=>a+s.best,0),stars=S.stages.reduce((a,s)=>a+s.stars,0);
   const d=new Date(),ds=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
-  const D=S.drill,code=codeOf(S.cls,S.seat,S.name,first,best,D.answered,D.mastered);
+  const D=S.drill,left=Object.keys(S.wrong).length;
+  const drillTxt=D.answered?`✅ 有重練：練了 ${D.runs} 次・共 ${D.answered} 題・練到答對 ${D.mastered} 題`:(left?`❌ 沒有重練（有 ${left} 題錯題沒練）`:"🎯 全部答對，不需要重練");
+  const drillCls=D.answered?"yes":(left?"no":"");
+  const code=codeOf(S.cls,S.seat,S.name,first,best,D.answered,D.mastered);
   $("certBox").innerHTML=`<div class="cert"><div class="seal">🎸<br>ROCK<br>STAR</div>
   <h2>巡迴證書</h2><div class="en">CERTIFICATE · B2 L1–L6 GRAMMAR ROCK TOUR</div>
   <div class="who">${esc(S.name)}</div><div class="meta">${esc(S.cls)} 班　${esc(S.seat)} 號</div>
   <div class="score"><div><b>${Math.round(first/60*100)}</b><span>第一次成績<br>${first} / 60 題</span></div><div><b>${Math.round(best/60*100)}</b><span>最佳成績<br>${best} / 60 題</span></div></div>
   <table>${S.stages.map((s,i)=>`<tr><td>Lesson ${i+1}</td><td>第一次 ${Math.max(0,s.first)}／最佳 ${s.best}　${"★".repeat(s.stars)}${"☆".repeat(3-s.stars)}</td></tr>`).join("")}</table>
-  <div class="drillrec">📒 錯題重練紀錄<b>${D.answered?`練了 ${D.runs} 次・共 ${D.answered} 題・練到答對 ${D.mastered} 題`:"沒有錯題重練"}</b><span>錯題本剩 ${Object.keys(S.wrong).length} 題　｜　⭐ 星星 ${stars} / 18</span></div>
+  <div class="drillrec ${drillCls}">📒 錯題重練紀錄<b>${drillTxt}</b><span>錯題本剩 ${left} 題　｜　⭐ 星星 ${stars} / 18</span></div>
   <div class="code">驗證碼 <b>${code}</b><br>${ds}</div></div>
   <p class="tip">📸 請截圖這張證書，交給老師登記成績</p>
   <p class="sub center" style="margin-top:8px">錯題重練會記錄在證書上，老師會看。練完再回來，證書會自動更新。</p>
