@@ -382,7 +382,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* ============ 畫面 ============ */
 const $=id=>document.getElementById(id);
 let cur="s-start";
-function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));cur=id;window.scrollTo(0,0)}
+function show(id){$("pop").classList.remove("go");document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));cur=id;window.scrollTo(0,0)}
 document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{sfx("tap");goMap()});
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -449,6 +449,7 @@ function startDrill(lesson){
   $("power").style.display="none";$("quit").textContent="結束重練";
   show("s-play");Music.start();renderQ()}
 function renderQ(){
+  G.done=false;
   const it=G.list[G.idx],q=it.q,n=G.list.length;
   $("hq").textContent=`${G.idx+1} / ${n}`;$("hs").textContent="⭐ "+G.score;$("hc").textContent="🔥 x"+G.combo;
   $("hb").style.width=(G.idx/n*100)+"%";
@@ -465,6 +466,7 @@ $("pPick").onclick=()=>{if(!G.pick)return;G.pick=0;$("pPick").disabled=true;sfx(
 $("pHint").onclick=()=>{if(!G.hint)return;G.hint=0;$("pHint").disabled=true;sfx("tap");
   const q=G.list[G.idx].q;$("qpt").textContent="📒 小抄："+LESSONS[G.list[G.idx].lesson].g[q[0]][0]};
 function answer(btn,v){
+  if(G.done)return;G.done=true;
   const it=G.list[G.idx],q=it.q,ok=v===q[2];
   $("qo").classList.add("locked");
   [...$("qo").children].forEach(b=>{if(b.dataset.v===q[2])b.classList.add("right")});
