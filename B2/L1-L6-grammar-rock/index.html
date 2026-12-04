@@ -139,7 +139,7 @@ input:focus{border-color:var(--amp)}
     <button class="btn" id="go">🤘 開始巡迴</button>
     <button class="btn ghost" id="reset" style="display:none">換人玩（清除這台裝置的紀錄）</button>
   </div>
-  <p class="sub" style="font-size:14px">🥁 有太鼓搖滾背景音樂，可隨時按右上角關掉。<br>每站答對 7 題以上才算過關，可以重來；證書會同時記錄「第一次」和「最佳」成績。</p>
+  <p class="sub" style="font-size:14px">🥁 有太鼓搖滾背景音樂，可隨時按右上角關掉。<br>6 站全部開放，想先複習哪一課就先玩哪一課；6 站都玩過就能領證書。<br>答對 7 題以上拿金唱片，可以重玩拿三顆星；證書會同時記錄「第一次」和「最佳」成績。</p>
 </section>
 
 <!-- MAP -->
@@ -403,7 +403,9 @@ $("reset").onclick=()=>{if(confirm("確定清除這台裝置上的所有紀錄�
 
 /* ============ 路線 ============ */
 const passed=i=>S.stages[i].best>=7;
-const unlocked=i=>i===0||passed(i-1);
+const unlocked=i=>true;
+const played=i=>S.stages[i].best>=0;
+const nextStage=i=>{for(let k=1;k<=6;k++){const j=(i+k)%6;if(!played(j))return j}return -1};
 function goMap(){
   $("who").textContent=`${S.cls} 班 ${S.seat} 號 ${S.name}`;
   const box=$("stages");box.innerHTML="";
@@ -415,8 +417,8 @@ function goMap(){
     b.onclick=()=>{if(!unlocked(i)){sfx("bad");pop("🔒 先過上一站","#ff4d4d");return}sfx("tap");openPre(i)};
     box.appendChild(b)});
   const n=Object.keys(S.wrong).length;$("wbadge").textContent=n;$("wbadge").style.display=n?"inline-block":"none";
-  const all=S.stages.every((_,i)=>passed(i));
-  $("toCert").textContent=all?"🏆 領取證書":`🏆 證書（還差 ${S.stages.filter((_,i)=>!passed(i)).length} 站）`;
+  const all=S.stages.every((_,i)=>played(i));
+  $("toCert").textContent=all?"🏆 領取證書":`🏆 證書（還有 ${S.stages.filter((_,i)=>!played(i)).length} 站沒玩）`;
   show("s-map")}
 $("toReh").onclick=()=>{sfx("tap");openReh(0)};
 $("toWrong").onclick=()=>{sfx("tap");openWrong(-1)};
@@ -503,9 +505,9 @@ function finish(){
     $("rScore").innerHTML=`${G.correct}<small> / ${n}</small>`;
     const left=Object.keys(S.wrong).length;
     $("rMsg").textContent=(left?`錯題本還剩 ${left} 題，再練一次吧！`:"錯題本清空了，太強了 🤘")+"　這次重練已記錄在證書上。";
-    const L=G.lesson,canNext=L>=0&&passed(L);
-    $("rNext").style.display=canNext?"block":"none";$("rNext").textContent=L<5?"下一站 ▶":"🏆 領取證書";
-    $("rNext").onclick=()=>{sfx("tap");if(L<5)openPre(L+1);else openCert()};
+    const L=G.lesson,nx=L>=0?nextStage(L):-2;
+    $("rNext").style.display=L>=0?"block":"none";$("rNext").textContent=nx>=0?`下一站：Lesson ${nx+1} ▶`:"🏆 領取證書";
+    $("rNext").onclick=()=>{sfx("tap");if(nx>=0)openPre(nx);else openCert()};
     const lw=Object.keys(S.wrong).filter(id=>L<0||id.startsWith(L+"-")).length;
     $("rWrong").style.display=lw?"block":"none";$("rWrong").textContent=`🔁 再練一次錯題（${lw} 題）`;$("rWrong").onclick=()=>{sfx("tap");startDrill(L)};
     $("rRetry").textContent=L>=0?"🎤 再演一次這一站":"📒 看錯題本";$("rRetry").onclick=()=>{sfx("tap");if(L>=0)openPre(L);else openWrong(-1)};
@@ -515,15 +517,15 @@ function finish(){
   if(c>st.best){st.best=c}if(stars>st.stars)st.stars=stars;
   G.first=false;save();
   const pass=c>=7;
-  $("rTitle").textContent=pass?`🎉 ${LESSONS[i].city} 演出成功！`:`😵 ${LESSONS[i].city} 還差一點`;
+  $("rTitle").textContent=pass?`🎉 ${LESSONS[i].city} 演出成功！`:`💪 ${LESSONS[i].city} 演出結束`;
   $("rRec").innerHTML=pass?'<div class="record"></div><div style="color:var(--amp);font-size:14px">獲得 Lesson '+(i+1)+' 金唱片</div>':"";
   $("rStars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
   $("rScore").innerHTML=`${c}<small> / 10　⭐${G.score}</small>`;
-  $("rMsg").textContent=pass?(c===10?"全對！台下觀眾瘋狂尖叫 🤘":"答對 7 題以上就過關，想拿三顆星可以再挑戰！"):"答對 7 題才過關。先看看錯題和文法卡，再上台一次！";
-  const hasNext=i<5;
-  $("rNext").style.display=pass?"block":"none";
-  $("rNext").textContent=hasNext?"下一站 ▶":"🏆 領取證書";
-  $("rNext").onclick=()=>{sfx("tap");if(hasNext)openPre(i+1);else openCert()};
+  $("rMsg").textContent=pass?(c===10?"全對！台下觀眾瘋狂尖叫 🤘":"想拿三顆星可以再挑戰！"):"答對 7 題可以拿金唱片。先把錯題練一練吧！";
+  const nx=nextStage(i);
+  $("rNext").style.display="block";
+  $("rNext").textContent=nx>=0?`下一站：Lesson ${nx+1} ▶`:"🏆 領取證書";
+  $("rNext").onclick=()=>{sfx("tap");if(nx>=0)openPre(nx);else openCert()};
   $("rRetry").textContent="🔁 再演一次這一站";$("rRetry").onclick=()=>{sfx("tap");openPre(i)};
   const nw=Object.keys(S.wrong).filter(id=>id.startsWith(i+"-")).length;
   $("rWrong").style.display=nw?"block":"none";$("rWrong").textContent=`🔁 馬上重練這一站的錯題（${nw} 題）`;$("rWrong").onclick=()=>{sfx("tap");startDrill(i)};
@@ -535,7 +537,7 @@ $("rMap").onclick=()=>{sfx("tap");goMap()};
 function tabs(el,sel,onPick,withAll){
   el.innerHTML="";const items=(withAll?[[-1,"全部"]]:[]).concat(LESSONS.map((_,i)=>[i,"L"+(i+1)]));
   items.forEach(([v,t])=>{const b=document.createElement("button");b.textContent=t;b.className=v===sel?"on":"";b.onclick=()=>{sfx("tap");onPick(v)};el.appendChild(b)})}
-function openReh(i){tabs($("rehTabs"),i,openReh,false);$("rehCards").innerHTML=`<p class="sub" style="margin-bottom:10px">Lesson ${i+1}　${esc(LESSONS[i].t)}</p>`+cardsHTML(i)+`<button class="btn" onclick="sfx('tap');openPre(${i})">${unlocked(i)?"🎤 上台挑戰這一站":"🔒 這一站還沒解鎖"}</button>`;show("s-reh")}
+function openReh(i){tabs($("rehTabs"),i,openReh,false);$("rehCards").innerHTML=`<p class="sub" style="margin-bottom:10px">Lesson ${i+1}　${esc(LESSONS[i].t)}</p>`+cardsHTML(i)+`<button class="btn" onclick="sfx('tap');openPre(${i})">🎤 上台挑戰這一站</button>`;show("s-reh")}
 
 /* ============ 錯題本 ============ */
 let wSel=-1;
@@ -552,8 +554,8 @@ $("drill").onclick=()=>{sfx("tap");startDrill(wSel)};
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}let h2=h^0x5bd1e995;h2=Math.imul(h2^(h2>>>13),0x85ebca6b)>>>0;return((h>>>0).toString(36)+h2.toString(36)).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6).padEnd(6,"X")}
 const codeOf=(c,s,n,f,b,da,dm)=>hash(["B2GR",c.trim(),s.trim(),n.trim(),f,b,da,dm].join("|"));
 function openCert(){
-  const all=S.stages.every((_,i)=>passed(i));
-  if(!all){$("certBox").innerHTML=`<div class="card center"><h2>🏆 證書還沒解鎖</h2><p class="sub">六站都要答對 7 題以上才能領證書。</p>${S.stages.map((st,i)=>`<div class="gcard" style="text-align:left">${passed(i)?"✅":"⬜"} Lesson ${i+1}　${st.best<0?"尚未演出":"最佳 "+st.best+" / 10"}</div>`).join("")}</div>`;show("s-cert");return}
+  const all=S.stages.every((_,i)=>played(i));
+  if(!all){$("certBox").innerHTML=`<div class="card center"><h2>🏆 證書還沒解鎖</h2><p class="sub">六站都玩過一次就能領證書。</p>${S.stages.map((st,i)=>`<div class="gcard" style="text-align:left">${played(i)?"✅":"⬜"} Lesson ${i+1}　${st.best<0?"尚未演出":"最佳 "+st.best+" / 10"}</div>`).join("")}</div>`;show("s-cert");return}
   const first=S.stages.reduce((a,s)=>a+Math.max(0,s.first),0),best=S.stages.reduce((a,s)=>a+s.best,0),stars=S.stages.reduce((a,s)=>a+s.stars,0);
   const d=new Date(),ds=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
   const D=S.drill,left=Object.keys(S.wrong).length;
