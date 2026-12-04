@@ -133,7 +133,7 @@ input:focus{border-color:var(--amp)}
     <button class="btn" id="go">🤘 開始巡迴</button>
     <button class="btn ghost" id="reset" style="display:none">換人玩（清除這台裝置的紀錄）</button>
   </div>
-  <p class="sub" style="font-size:14px">🔊 有搖滾鼓聲背景音樂，可隨時按右上角關掉。<br>每站答對 7 題以上才算過關，可以重來；證書會同時記錄「第一次」和「最佳」成績。</p>
+  <p class="sub" style="font-size:14px">🥁 有太鼓背景音樂，可隨時按右上角關掉。<br>每站答對 7 題以上才算過關，可以重來；證書會同時記錄「第一次」和「最佳」成績。</p>
 </section>
 
 <!-- MAP -->
@@ -555,7 +555,7 @@ function openVerify(){$("vr").textContent="";show("s-ver")}
 $("vgo").onclick=()=>{const k=codeOf($("vc").value,$("vs").value,$("vn").value,Number($("vf").value),Number($("vb").value));
   const ok=k===$("vk").value.trim().toUpperCase();$("vr").innerHTML=ok?'<span class="ok">✅ 驗證碼相符</span>':'<span class="bad">❌ 不相符，資料或分數可能被改過</span>'};
 
-/* ============ 音樂：搖滾大鼓（Web Audio 即時合成） ============ */
+/* ============ 音樂：太鼓（Web Audio 即時合成） ============ */
 let AC=null,master=null,noiseBuf=null;
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);
   noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
@@ -563,33 +563,39 @@ function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(
 function env(g,t,a,peak,dec){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
 function noise(t,dur,hp,peak,dest){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type="highpass";f.frequency.value=hp;const g=AC.createGain();env(g,t,.002,peak,dur);s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+.05)}
 function tone(t,type,f0,f1,dur,peak,dest){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=AC.createGain();env(g,t,.003,peak,dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)}
-let dist=null;
-function distNode(){if(dist)return dist;const ws=AC.createWaveShaper(),n=256,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=Math.tanh(x*4)}ws.curve=c;const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1100;ws.connect(lp);lp.connect(master);dist=ws;return ws}
 const Music={on:false,timer:null,step:0,next:0,bus:null,
   start(){if(!S.music){ui();return}const a=ac();if(!a||this.on){ui();return}
     this.on=true;this.bus=AC.createGain();this.bus.gain.value=.55;this.bus.connect(master);this.step=0;this.next=AC.currentTime+.08;
     this.timer=setInterval(()=>this.tick(),25);ui()},
   stop(){this.on=false;clearInterval(this.timer);if(this.bus){const b=this.bus;b.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>b.disconnect(),400)}ui()},
-  tick(){const spb=60/172/4;while(this.next<AC.currentTime+.12){this.play(this.step,this.next);this.next+=spb;this.step++}},
+  tick(){const spb=60/176/4;while(this.next<AC.currentTime+.12){this.play(this.step,this.next);this.next+=spb;this.step++}},
   play(st,t){const s=st%16,bar=Math.floor(st/16)%8,B=this.bus;
-    const fill=bar===7&&s>=8;
-    if(fill){const f=[200,200,160,160,130,130,100,100][s-8];tone(t,"sine",f,f*.5,.18,.7,B);if(s%2===0)noise(t,.08,1500,.25,B);return}
-    if(s===0&&bar%4===0)noise(t,1.1,4500,.35,B);
-    if([0,6,8,10].includes(s))tone(t,"sine",150,40,.16,1,B);
-    if(s===4||s===12){noise(t,.16,1200,.55,B);tone(t,"triangle",190,120,.08,.3,B)}
-    if(s===15&&bar%2)noise(t,.05,1500,.12,B);
-    if(s%2===0)noise(t,s===14&&bar%2?.22:.035,7000,s%4===0?.22:.12,B);
-    if(s%2===0){const riff=[[82.4,82.4,82.4,82.4,82.4,82.4,98,110],[82.4,82.4,82.4,82.4,73.4,73.4,98,98],[110,110,110,110,98,98,82.4,82.4],[82.4,82.4,123.5,123.5,110,110,98,98]][bar%4];
-      const f=riff[s/2];const o=AC.createOscillator();o.type="sawtooth";o.frequency.value=f;const o2=AC.createOscillator();o2.type="sawtooth";o2.frequency.value=f*1.5;
-      const g=AC.createGain();env(g,t,.004,.16,.17);o.connect(g);o2.connect(g);g.connect(distNode());o.start(t);o2.start(t);o.stop(t+.22);o2.stop(t+.22)}}
+    /* 太鼓譜：D=咚（鼓面）、K=咔（鼓邊）、O=大太鼓、.=休息 */
+    const P=["D..D..K.D.D.K.K.","D.K.D.K.DDD.K.D.","D..D..K.D.D.K.K.","D.K.DDK.D.K.DKDK",
+             "D..D..K.D.D.K.K.","D.K.D.K.DDD.K.D.","D.D.K.D.D.K.D.KK","D.D.DDDDDDDDO.K."][bar];
+    const c=P[s];
+    if(s===0&&bar%4===0)Taiko.odaiko(t,B,.9);
+    if(c==="D")Taiko.don(t,B,s%4===0?1:.75);
+    if(c==="K")Taiko.ka(t,B,.8);
+    if(c==="O"){Taiko.odaiko(t,B,1);Taiko.don(t,B,1)}
+    if(s%2===0)Taiko.shime(t,B,s%4===0?.35:.22)}
+};
+const Taiko={
+  don(t,d,v){tone(t,"sine",170,72,.32,.95*v,d);tone(t,"triangle",120,60,.38,.5*v,d);
+    const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=900;const g=AC.createGain();env(g,t,.001,.45*v,.04);s.connect(f);f.connect(g);g.connect(d);s.start(t);s.stop(t+.1)},
+  ka(t,d,v){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=2600;f.Q.value=4;const g=AC.createGain();env(g,t,.001,.9*v,.035);s.connect(f);f.connect(g);g.connect(d);s.start(t);s.stop(t+.08);
+    tone(t,"square",1150,900,.025,.18*v,d)},
+  shime(t,d,v){tone(t,"triangle",460,330,.07,v,d)},
+  odaiko(t,d,v){tone(t,"sine",95,38,1.1,1*v,d);tone(t,"sine",62,34,1.3,.6*v,d);
+    const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=350;const g=AC.createGain();env(g,t,.002,.5*v,.12);s.connect(f);f.connect(g);g.connect(d);s.start(t);s.stop(t+.2)}
 };
 function ui(){document.querySelectorAll("[data-music]").forEach(b=>{const short=b.closest(".hud");b.textContent=(S.music?"🔊":"🔇")+(short?"":" 音樂")})}
 document.querySelectorAll("[data-music]").forEach(b=>b.onclick=()=>{S.music=!S.music;save();if(S.music)Music.start();else Music.stop()});
 function sfx(k){const a=ac();if(!a)return;const t=AC.currentTime;
-  if(k==="tap")tone(t,"square",660,0,.05,.08,master);
-  if(k==="good"){tone(t,"square",659,0,.1,.18,master);tone(t+.08,"square",988,0,.18,.18,master);noise(t,.15,6000,.1,master)}
-  if(k==="bad"){tone(t,"sawtooth",160,70,.35,.25,master)}
-  if(k==="win"){[523,659,784,1047].forEach((f,i)=>tone(t+i*.09,"square",f,0,.25,.15,master));noise(t+.36,1,4000,.3,master)}}
+  if(k==="tap")Taiko.ka(t,master,.4);
+  if(k==="good"){Taiko.don(t,master,1);Taiko.ka(t+.11,master,.9)}
+  if(k==="bad"){Taiko.ka(t,master,.6);Taiko.ka(t+.08,master,.4);tone(t,"sawtooth",150,70,.3,.15,master)}
+  if(k==="win"){[0,.12,.24].forEach(d=>Taiko.don(t+d,master,1));[.36,.44,.52].forEach(d=>Taiko.ka(t+d,master,.9));Taiko.odaiko(t+.62,master,1);Taiko.don(t+.62,master,1)}}
 document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(Music.on)AC.resume()});
 ui();
 </script>
