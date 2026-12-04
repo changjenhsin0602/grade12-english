@@ -133,7 +133,7 @@ input:focus{border-color:var(--amp)}
     <button class="btn" id="go">🤘 開始巡迴</button>
     <button class="btn ghost" id="reset" style="display:none">換人玩（清除這台裝置的紀錄）</button>
   </div>
-  <p class="sub" style="font-size:14px">🥁 有太鼓背景音樂，可隨時按右上角關掉。<br>每站答對 7 題以上才算過關，可以重來；證書會同時記錄「第一次」和「最佳」成績。</p>
+  <p class="sub" style="font-size:14px">🥁 有太鼓搖滾背景音樂，可隨時按右上角關掉。<br>每站答對 7 題以上才算過關，可以重來；證書會同時記錄「第一次」和「最佳」成績。</p>
 </section>
 
 <!-- MAP -->
@@ -555,7 +555,7 @@ function openVerify(){$("vr").textContent="";show("s-ver")}
 $("vgo").onclick=()=>{const k=codeOf($("vc").value,$("vs").value,$("vn").value,Number($("vf").value),Number($("vb").value));
   const ok=k===$("vk").value.trim().toUpperCase();$("vr").innerHTML=ok?'<span class="ok">✅ 驗證碼相符</span>':'<span class="bad">❌ 不相符，資料或分數可能被改過</span>'};
 
-/* ============ 音樂：太鼓（Web Audio 即時合成） ============ */
+/* ============ 音樂：太鼓搖滾（Web Audio 即時合成） ============ */
 let AC=null,master=null,noiseBuf=null;
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);
   noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
@@ -568,17 +568,28 @@ const Music={on:false,timer:null,step:0,next:0,bus:null,
     this.on=true;this.bus=AC.createGain();this.bus.gain.value=.55;this.bus.connect(master);this.step=0;this.next=AC.currentTime+.08;
     this.timer=setInterval(()=>this.tick(),25);ui()},
   stop(){this.on=false;clearInterval(this.timer);if(this.bus){const b=this.bus;b.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>b.disconnect(),400)}ui()},
-  tick(){const spb=60/176/4;while(this.next<AC.currentTime+.12){this.play(this.step,this.next);this.next+=spb;this.step++}},
+  tick(){const spb=60/184/4;while(this.next<AC.currentTime+.12){this.play(this.step,this.next);this.next+=spb;this.step++}},
   play(st,t){const s=st%16,bar=Math.floor(st/16)%8,B=this.bus;
     /* 太鼓譜：D=咚（鼓面）、K=咔（鼓邊）、O=大太鼓、.=休息 */
     const P=["D..D..K.D.D.K.K.","D.K.D.K.DDD.K.D.","D..D..K.D.D.K.K.","D.K.DDK.D.K.DKDK",
              "D..D..K.D.D.K.K.","D.K.D.K.DDD.K.D.","D.D.K.D.D.K.D.KK","D.D.DDDDDDDDO.K."][bar];
-    const c=P[s];
-    if(s===0&&bar%4===0)Taiko.odaiko(t,B,.9);
+    const c=P[s],fill=bar===7&&s>=4;
+    if(s===0&&bar%4===0){Taiko.odaiko(t,B,.9);noise(t,1.1,4500,.3,B)}
     if(c==="D")Taiko.don(t,B,s%4===0?1:.75);
     if(c==="K")Taiko.ka(t,B,.8);
-    if(c==="O"){Taiko.odaiko(t,B,1);Taiko.don(t,B,1)}
-    if(s%2===0)Taiko.shime(t,B,s%4===0?.35:.22)}
+    if(c==="O"){Taiko.odaiko(t,B,1);Taiko.don(t,B,1);noise(t,1.2,4500,.35,B)}
+    if(s%2===0)Taiko.shime(t,B,s%4===0?.3:.18);
+    /* 搖滾：小鼓反拍＋腳踏鈸＋電吉他強力和弦 */
+    if(!fill&&(s===4||s===12)){noise(t,.17,1300,.5,B);tone(t,"triangle",200,130,.09,.3,B)}
+    if(!fill&&s%2===0)noise(t,.03,7500,s%4===0?.16:.09,B);
+    if(!fill&&s%2===0){const R=[[82.4,82.4,82.4,82.4,82.4,82.4,98,110],[82.4,82.4,82.4,82.4,73.4,73.4,98,98],[110,110,110,110,98,98,82.4,82.4],[82.4,82.4,123.5,123.5,110,110,98,98]][bar%4];
+      Gtr.chord(t,R[s/2],B)}
+    if(bar===7&&s===12)Gtr.chord(t,82.4,B,.9)}
+};
+let dist=null;
+function distNode(dest){if(dist)return dist;const ws=AC.createWaveShaper(),n=512,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=Math.tanh(x*5)}ws.curve=c;const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1400;const g=AC.createGain();g.gain.value=.55;ws.connect(lp);lp.connect(g);g.connect(dest);dist=ws;return ws}
+const Gtr={chord(t,f,dest,len){const d=distNode(master),L=len||.16;
+  [f,f*1.5,f*2].forEach((ff,i)=>{const o=AC.createOscillator();o.type="sawtooth";o.frequency.value=ff;const g=AC.createGain();env(g,t,.003,i?.09:.14,L);o.connect(g);g.connect(d);o.start(t);o.stop(t+L+.05)})}
 };
 const Taiko={
   don(t,d,v){tone(t,"sine",170,72,.32,.95*v,d);tone(t,"triangle",120,60,.38,.5*v,d);
