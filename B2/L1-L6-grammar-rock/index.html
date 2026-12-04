@@ -107,6 +107,9 @@ input:focus{border-color:var(--amp)}
 .cert table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
 .cert td{padding:4px 6px;border-bottom:1px dashed #d8ccaa}
 .cert td:last-child{text-align:right}
+.cert .drillrec{margin-top:12px;text-align:center;background:#f1e9d3;border-radius:12px;padding:8px 10px;font-size:13px;color:#5b5444}
+.cert .drillrec b{display:block;font-size:17px;color:#1d6b3a;margin:2px 0}
+.cert .drillrec span{font-size:12px}
 .cert .code{margin-top:12px;text-align:center;font-size:13px;color:#5b5444}
 .cert .code b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;letter-spacing:3px;color:#1d1a14}
 .cert .seal{position:absolute;left:50%;top:10px;margin-left:-24px;width:48px;height:48px;border-radius:50%;background:#8a1c2b;color:#fbf7ec;display:grid;place-items:center;font-size:9px;font-weight:800;transform:rotate(-12deg);text-align:center;line-height:1.1}
@@ -229,6 +232,7 @@ input:focus{border-color:var(--amp)}
     <div class="row"><div><label>班級</label><input id="vc"></div><div><label>座號</label><input id="vs"></div></div>
     <label>姓名</label><input id="vn">
     <div class="row"><div><label>第一次答對題數（/60）</label><input id="vf" inputmode="numeric"></div><div><label>最佳答對題數（/60）</label><input id="vb" inputmode="numeric"></div></div>
+    <div class="row"><div><label>錯題重練：共練幾題</label><input id="vda" inputmode="numeric" placeholder="沒練填 0"></div><div><label>練到答對幾題</label><input id="vdm" inputmode="numeric" placeholder="沒練填 0"></div></div>
     <label>驗證碼</label><input id="vk" style="text-transform:uppercase">
     <button class="btn" id="vgo">驗證</button>
     <p class="center" id="vr" style="font-size:20px;font-weight:800;margin:14px 0 0"></p>
@@ -368,8 +372,8 @@ const Q=[
 /* ============ 存檔 ============ */
 const KEY="b2-grammar-rock-v1";
 let S=load();
-function blank(){return{cls:"",seat:"",name:"",stages:[0,1,2,3,4,5].map(()=>({best:-1,first:-1,started:false,stars:0})),wrong:{},music:true}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stages)return s}catch(e){}return blank()}
+function blank(){return{cls:"",seat:"",name:"",stages:[0,1,2,3,4,5].map(()=>({best:-1,first:-1,started:false,stars:0})),wrong:{},drill:{runs:0,answered:0,mastered:0},music:true}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stages){s.drill=s.drill||{runs:0,answered:0,mastered:0};return s}}catch(e){}return blank()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 /* ============ 畫面 ============ */
@@ -437,6 +441,7 @@ function startDrill(lesson){
   let ids=Object.keys(S.wrong);if(lesson>=0)ids=ids.filter(id=>id.startsWith(lesson+"-"));
   if(!ids.length){pop("沒有錯題 🎉");return}
   const list=shuffle(ids.map(id=>{const [l,k]=id.split("-").map(Number);return{q:Q[l][k],id,lesson:l}}));
+  S.drill.runs++;save();
   G={mode:"drill",lesson,list,idx:0,correct:0,score:0,combo:0,first:false,encore:-1,pick:0,hint:0,wrongIds:[]};
   $("power").style.display="none";$("quit").textContent="結束重練";
   show("s-play");Music.start();renderQ()}
@@ -465,11 +470,12 @@ function answer(btn,v){
     G.correct++;G.combo++;
     let pts=100+Math.min(5,G.combo-1)*20;if(G.idx===G.encore)pts*=2;G.score+=pts;
     sfx("good");pop(G.combo>=3?`🔥 ${G.combo} 連擊！+${pts}`:`+${pts}`,"#2ee59d");
-    if(G.mode==="drill"){delete S.wrong[it.id]}
+    if(G.mode==="drill"){delete S.wrong[it.id];S.drill.mastered++}
   }else{
     btn.classList.add("wrong");G.combo=0;sfx("bad");pop("✗","#ff4d4d");
     S.wrong[it.id]=(S.wrong[it.id]||0)+1;G.wrongIds.push(it.id);
   }
+  if(G.mode==="drill")S.drill.answered++;
   if(G.mode==="stage"&&G.first){S.stages[G.lesson].first=G.correct}
   save();
   const e=$("qe");e.className="exp"+(ok?"":" miss");
@@ -532,27 +538,28 @@ $("drill").onclick=()=>{sfx("tap");startDrill(wSel)};
 
 /* ============ 證書 ============ */
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}let h2=h^0x5bd1e995;h2=Math.imul(h2^(h2>>>13),0x85ebca6b)>>>0;return((h>>>0).toString(36)+h2.toString(36)).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6).padEnd(6,"X")}
-const codeOf=(c,s,n,f,b)=>hash(["B2GR",c.trim(),s.trim(),n.trim(),f,b].join("|"));
+const codeOf=(c,s,n,f,b,da,dm)=>hash(["B2GR",c.trim(),s.trim(),n.trim(),f,b,da,dm].join("|"));
 function openCert(){
   const all=S.stages.every((_,i)=>passed(i));
   if(!all){$("certBox").innerHTML=`<div class="card center"><h2>🏆 證書還沒解鎖</h2><p class="sub">六站都要答對 7 題以上才能領證書。</p>${S.stages.map((st,i)=>`<div class="gcard" style="text-align:left">${passed(i)?"✅":"⬜"} Lesson ${i+1}　${st.best<0?"尚未演出":"最佳 "+st.best+" / 10"}</div>`).join("")}</div>`;show("s-cert");return}
   const first=S.stages.reduce((a,s)=>a+Math.max(0,s.first),0),best=S.stages.reduce((a,s)=>a+s.best,0),stars=S.stages.reduce((a,s)=>a+s.stars,0);
   const d=new Date(),ds=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
-  const code=codeOf(S.cls,S.seat,S.name,first,best);
+  const D=S.drill,code=codeOf(S.cls,S.seat,S.name,first,best,D.answered,D.mastered);
   $("certBox").innerHTML=`<div class="cert"><div class="seal">🎸<br>ROCK<br>STAR</div>
   <h2>巡迴證書</h2><div class="en">CERTIFICATE · B2 L1–L6 GRAMMAR ROCK TOUR</div>
   <div class="who">${esc(S.name)}</div><div class="meta">${esc(S.cls)} 班　${esc(S.seat)} 號</div>
   <div class="score"><div><b>${Math.round(first/60*100)}</b><span>第一次成績<br>${first} / 60 題</span></div><div><b>${Math.round(best/60*100)}</b><span>最佳成績<br>${best} / 60 題</span></div></div>
   <table>${S.stages.map((s,i)=>`<tr><td>Lesson ${i+1}</td><td>第一次 ${Math.max(0,s.first)}／最佳 ${s.best}　${"★".repeat(s.stars)}${"☆".repeat(3-s.stars)}</td></tr>`).join("")}</table>
-  <div class="meta" style="margin-top:10px">⭐ 星星 ${stars} / 18　｜　📒 錯題本剩 ${Object.keys(S.wrong).length} 題</div>
+  <div class="drillrec">📒 錯題重練紀錄<b>${D.answered?`練了 ${D.runs} 次・共 ${D.answered} 題・練到答對 ${D.mastered} 題`:"沒有錯題重練"}</b><span>錯題本剩 ${Object.keys(S.wrong).length} 題　｜　⭐ 星星 ${stars} / 18</span></div>
   <div class="code">驗證碼 <b>${code}</b><br>${ds}</div></div>
   <p class="tip">📸 請截圖這張證書，交給老師登記成績</p>
+  <p class="sub center" style="margin-top:8px">錯題重練會記錄在證書上，老師會看。練完再回來，證書會自動更新。</p>
   <button class="btn ghost" onclick="sfx('tap');openWrong(-1)">📒 繼續複習錯題</button>`;
   show("s-cert");sfx("win")}
 
 /* ============ 老師驗證 ============ */
 function openVerify(){$("vr").textContent="";show("s-ver")}
-$("vgo").onclick=()=>{const k=codeOf($("vc").value,$("vs").value,$("vn").value,Number($("vf").value),Number($("vb").value));
+$("vgo").onclick=()=>{const k=codeOf($("vc").value,$("vs").value,$("vn").value,Number($("vf").value),Number($("vb").value),Number($("vda").value||0),Number($("vdm").value||0));
   const ok=k===$("vk").value.trim().toUpperCase();$("vr").innerHTML=ok?'<span class="ok">✅ 驗證碼相符</span>':'<span class="bad">❌ 不相符，資料或分數可能被改過</span>'};
 
 /* ============ 音樂：太鼓搖滾（Web Audio 即時合成） ============ */
@@ -574,10 +581,10 @@ const Music={on:false,timer:null,step:0,next:0,bus:null,
     const P=["D..D..K.D.D.K.K.","D.K.D.K.DDD.K.D.","D..D..K.D.D.K.K.","D.K.DDK.D.K.DKDK",
              "D..D..K.D.D.K.K.","D.K.D.K.DDD.K.D.","D.D.K.D.D.K.D.KK","D.D.DDDDDDDDO.K."][bar];
     const c=P[s],fill=bar===7&&s>=4;
-    if(s===0&&bar%4===0){Taiko.odaiko(t,B,.9);noise(t,1.1,4500,.3,B)}
+    if(s===0&&bar%4===0){Taiko.odaiko(t,B,1.9);Taiko.don(t,B,1.3);noise(t,1.4,4500,.65,B)}
     if(c==="D")Taiko.don(t,B,s%4===0?1:.75);
     if(c==="K")Taiko.ka(t,B,.8);
-    if(c==="O"){Taiko.odaiko(t,B,1);Taiko.don(t,B,1);noise(t,1.2,4500,.35,B)}
+    if(c==="O"){Taiko.odaiko(t,B,1.9);Taiko.don(t,B,1.3);noise(t,1.4,4500,.65,B)}
     if(s%2===0)Taiko.shime(t,B,s%4===0?.3:.18);
     /* 搖滾：小鼓反拍＋腳踏鈸＋電吉他強力和弦 */
     if(!fill&&(s===4||s===12)){noise(t,.17,1300,.5,B);tone(t,"triangle",200,130,.09,.3,B)}
