@@ -193,9 +193,9 @@ input:focus{border-color:var(--amp)}
     <div class="big" id="rScore"></div>
     <p class="sub" id="rMsg" style="margin:8px 0 0"></p>
   </div>
+  <button class="btn amp" id="rWrong">🔁 馬上重練這一站的錯題</button>
   <button class="btn" id="rNext">下一站 ▶</button>
   <button class="btn ghost" id="rRetry">🔁 再演一次這一站</button>
-  <button class="btn ghost" id="rWrong">📒 看這一站的錯題</button>
   <button class="btn ghost" id="rMap">🗺️ 回路線</button>
 </section>
 
@@ -497,9 +497,14 @@ function finish(){
     $("rTitle").textContent="🔁 錯題重練完成";$("rRec").innerHTML="";$("rStars").textContent="";
     $("rScore").innerHTML=`${G.correct}<small> / ${n}</small>`;
     const left=Object.keys(S.wrong).length;
-    $("rMsg").textContent=left?`錯題本還剩 ${left} 題，再練一次吧！`:"錯題本清空了，太強了 🤘";
-    $("rNext").style.display="none";$("rRetry").textContent="🔁 再練一次錯題";$("rRetry").onclick=()=>{sfx("tap");startDrill(G.lesson)};
-    $("rWrong").style.display="none";show("s-res");sfx(G.correct===n?"win":"tap");return}
+    $("rMsg").textContent=(left?`錯題本還剩 ${left} 題，再練一次吧！`:"錯題本清空了，太強了 🤘")+"　這次重練已記錄在證書上。";
+    const L=G.lesson,canNext=L>=0&&passed(L);
+    $("rNext").style.display=canNext?"block":"none";$("rNext").textContent=L<5?"下一站 ▶":"🏆 領取證書";
+    $("rNext").onclick=()=>{sfx("tap");if(L<5)openPre(L+1);else openCert()};
+    const lw=Object.keys(S.wrong).filter(id=>L<0||id.startsWith(L+"-")).length;
+    $("rWrong").style.display=lw?"block":"none";$("rWrong").textContent=`🔁 再練一次錯題（${lw} 題）`;$("rWrong").onclick=()=>{sfx("tap");startDrill(L)};
+    $("rRetry").textContent=L>=0?"🎤 再演一次這一站":"📒 看錯題本";$("rRetry").onclick=()=>{sfx("tap");if(L>=0)openPre(L);else openWrong(-1)};
+    show("s-res");sfx(G.correct===n?"win":"tap");return}
   const i=G.lesson,st=S.stages[i],c=G.correct;
   const stars=c>=10?3:c>=9?2:c>=7?1:0;
   if(c>st.best){st.best=c}if(stars>st.stars)st.stars=stars;
@@ -515,7 +520,9 @@ function finish(){
   $("rNext").textContent=hasNext?"下一站 ▶":"🏆 領取證書";
   $("rNext").onclick=()=>{sfx("tap");if(hasNext)openPre(i+1);else openCert()};
   $("rRetry").textContent="🔁 再演一次這一站";$("rRetry").onclick=()=>{sfx("tap");openPre(i)};
-  $("rWrong").style.display=G.wrongIds.length?"block":"none";$("rWrong").onclick=()=>{sfx("tap");openWrong(i)};
+  const nw=Object.keys(S.wrong).filter(id=>id.startsWith(i+"-")).length;
+  $("rWrong").style.display=nw?"block":"none";$("rWrong").textContent=`🔁 馬上重練這一站的錯題（${nw} 題）`;$("rWrong").onclick=()=>{sfx("tap");startDrill(i)};
+  if(nw)$("rMsg").textContent+="　錯題重練會記錄在證書上喔！";
   show("s-res");sfx(pass?"win":"bad")}
 $("rMap").onclick=()=>{sfx("tap");goMap()};
 
