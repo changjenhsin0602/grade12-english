@@ -243,7 +243,7 @@ const ASK=(c,q)=>c.c===3?'看中文，打出完整的單字':c.c===4?'把字母�
 const bar=x=>`<div class="bar"><span>${x}</span><span>得分 <b>${S.score}</b></span><span class="tm" id="tm"></span></div>`;
 const V={
 start(){
-  $m(`<div class="start"><h2>選主題、選分數，${MIN} 分鐘拿最高分</h2><ul class="rules"><li>點一格開始答題，分數越高越難。</li><li>100、200 分是選擇題；300 分以上要打字，有兩次機會。</li><li>有兩格是加倍題，分數變兩倍。</li><li>25 格答完還有時間，答錯的題目會再出現一次，分數一半。</li></ul>
+  $m(`<div class="start"><h2>選主題、選分數，${MIN} 分鐘拿最高分</h2><ul class="rules"><li>點一格開始答題，分數越高越難。</li><li>前三個主題的 100、200 分是選擇題，其他都要打字。打字有兩次機會。</li><li>有兩格是加倍題，分數變兩倍。</li><li>25 格答完還有時間，答錯的題目會再出現一次，分數一半。</li></ul>
   <label for="nm">你的名字（會寫在證書上）</label><input id="nm" maxlength="12" autocomplete="off" placeholder="例如：王小明" value="${esc(me.nm)}">
   <label for="cl">班級座號（可不填）</label><input id="cl" maxlength="12" autocomplete="off" placeholder="例如：101-23" value="${esc(me.cl)}">
   <label>第幾組（沒有分組可不選）</label><div class="seg" id="gp">${[1,2,3,4,5,6,7,8].map(n=>`<button type="button" data-g="${n}" aria-pressed="${me.gp===''+n}">${n}</button>`).join('')}</div>
