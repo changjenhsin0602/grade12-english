@@ -22,3 +22,5 @@
 | B5 | L6 | B5L6-01 字彙盲盒（情境猜單字＋課本例句，共三關） | https://changjenhsin0602.github.io/grade12-english/B5/L6-01/ |
 | B5 | L6 | B5L6-02 字彙賓果機（看英文選中文，共 25 題） | https://changjenhsin0602.github.io/grade12-english/B5/L6-02/ |
 | B5 | L5–L6 | 單字打地鼠（兩課 49 個單字片語混合，5 關各 10 字，每字敲對兩次才換題，含錯題再練、答題記錄與證書） | https://changjenhsin0602.github.io/grade12-english/B5/L5-L6-whack-a-mole/ |
+| B5 | L5–L6 | 單字選題挑戰（學生手機版，選主題選分數，8 分鐘，含得分證書） | https://changjenhsin0602.github.io/grade12-english/B5/L5-L6-vocab-board/ |
+| B5 | L5–L6 | 單字選題大對抗（老師投影，分組搶答） | https://changjenhsin0602.github.io/grade12-english/B5/L5-L6-vocab-board/class.html |
