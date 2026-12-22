@@ -88,9 +88,9 @@ body{font-family:Arial,'Noto Sans TC','Microsoft JhengHei',sans-serif;background
   <div class="rules">
     1. 上方會出現中文意思（和詞性）。<br>
     2. 地鼠舉著英文冒出來，<b>敲中正確的那一隻</b>！<br>
-    3. 共 5 關，每關 10 題，越後面的關卡地鼠越快。<br>
+    3. 共 5 關，每關 10 個字。<b>每個字要敲對兩次才會出下一題</b>（不用連續），地鼠每次都會換位置；越後面的關卡地鼠越快。<br>
     4. 越快敲中分數越高；連續答對有加分。<br>
-    5. 答錯或時間到的字，這一關最後會再出現一次；之後可以按「錯題再練」。<br>
+    5. 敲錯或時間到，會顯示正確答案，同一題繼續；敲錯過的字之後可以按「錯題再練」。<br>
     6. 每一題都會留下答題記錄，可隨時查看。<br>
     7. 闖完關卡後按「領取證書」，存下證書給老師登記成績。
   </div>
@@ -186,6 +186,7 @@ const LEVELS=(()=>{const r=seeded(5566),a=ITEMS.slice();for(let i=a.length-1;i>0
   const last=out[out.length-1];let k=0;while(last.length<PER){const c=a[k++];if(!last.includes(c))last.push(c);}
   return out;})();
 const SPEED=[8000,7500,7000,6500,6000];
+const NEED=2; // 每個字要敲對兩次才會出下一題；沒有敲錯過才算「一次就會」
 const BEST={};let LOG=[];const WRONG_ALL=new Map();
 try{Object.assign(BEST,JSON.parse(localStorage.getItem('b5l56mole')||'{}'));LOG=JSON.parse(localStorage.getItem('b5l56mole_log')||'[]');}catch(e){}
 function saveBest(){try{localStorage.setItem('b5l56mole',JSON.stringify(BEST));localStorage.setItem('b5l56mole_log',JSON.stringify(LOG.slice(-400)));}catch(e){}}
@@ -195,7 +196,8 @@ let S=null,P={name:'',cls:''},roundTimer=null,hopTimer=null,raf=null,ROUND_MS=80
 function posText(p){return p.replace(/^vt\.vi\.$/,'vt./vi.').replace(/^vi\.vt\.$/,'vi./vt.');}
 function startLevel(lv,list){
   ROUND_MS=SPEED[Math.min(lv,SPEED.length-1)];
-  S={lv,src:list,practice:!!list,queue:shuf(list||LEVELS[lv]),total:(list||LEVELS[lv]).length,done:0,score:0,ok:0,combo:0,best:0,wrong:[],retried:new Set(),playing:true,locked:true};
+  const words=list||LEVELS[lv];
+  S={lv,src:list,practice:!!list,queue:shuf(words),words:words.length,idx:0,need:NEED,x:null,score:0,ok:0,miss:new Set(),combo:0,best:0,wrong:[],playing:true,locked:true};
   $('score').textContent='0';$('combo').textContent='';
   if(musicOn)startMusic();
   nextRound();
@@ -207,11 +209,11 @@ function distractors(x){
 }
 function nextRound(){
   clearTimeout(roundTimer);clearTimeout(hopTimer);cancelAnimationFrame(raf);
-  if(!S.queue.length)return levelDone();
-  const x=S.queue.shift();S.x=x;S.isRetry=S.retried.has(x.w);
+  if(!S.x){if(!S.queue.length)return levelDone();S.x=S.queue.shift();S.idx++;S.need=NEED;}
+  const x=S.x,got=NEED-S.need;
   const label=S.practice?'錯題練習':`第 ${S.lv+1} 關`;
-  $('count').textContent=`${label}　${Math.min(S.done+1,S.total)} / ${S.total}${S.isRetry?'（再挑戰）':''}`;
-  $('prompt').innerHTML=`<div class="tag">${x.l}${x.ph?'　片語':'　單字'}</div><div class="zh">${x.p?`<span class="pos">${esc(posText(x.p))}</span>`:''}${esc(x.zh)}</div><div class="hint">敲中正確的英文！</div>`;
+  $('count').textContent=`${label}　第 ${S.idx} / ${S.words} 個字`;
+  $('prompt').innerHTML=`<div class="tag">${x.l}${x.ph?'　片語':'　單字'}　已答對 ${got} / ${NEED} 次</div><div class="zh">${x.p?`<span class="pos">${esc(posText(x.p))}</span>`:''}${esc(x.zh)}</div><div class="hint">${got?'再敲對一次才能進下一題！':'敲中正確的英文！'}</div>`;
   $('fb').textContent='';
   S.opts=shuf([x,...distractors(x)]);
   moles.forEach(m=>{m.className='mole';});
@@ -240,19 +242,18 @@ function resolve(k,m,e){
     m.classList.add('hit','ok');sfx('ok');
     S.combo++;S.best=Math.max(S.best,S.combo);
     const left=Math.max(0,1-(performance.now()-S.t0)/ROUND_MS);
-    const pts=S.isRetry?0:10+Math.round(left*10)+(S.combo>=3?5:0);
-    S.score+=pts;if(!S.isRetry)S.ok++;
-    if(e)pow(e,pts?'+'+pts:'✓','#16a34a');
-    $('fb').textContent=`✓ ${x.w} ＝ ${posText(x.p)} ${x.zh}`;
+    const pts=10+Math.round(left*10)+(S.combo>=3?5:0);
+    S.score+=pts;S.need--;
+    if(e)pow(e,'+'+pts,'#16a34a');
+    $('fb').textContent=S.need>0?`✓ 答對！再敲對 ${S.need} 次`:`✓ ${x.w} ＝ ${posText(x.p)} ${x.zh}`;
   }else{
     if(m){m.classList.add('bad');if(e)pow(e,'✗','#dc2626');}
     rm.classList.add('show','up');sfx('bad');S.combo=0;
-    if(!S.retried.has(x.w)){S.retried.add(x.w);S.queue.push(x);}
-    if(!S.wrong.includes(x))S.wrong.push(x);
-    $('fb').textContent=`${k===null?'⏰ 時間到！':'✗ 敲錯了！'}答案是 ${x.w}`;
+    S.miss.add(x.w);if(!S.wrong.includes(x))S.wrong.push(x);
+    $('fb').textContent=`${k===null?'⏰ 時間到！':'✗ 敲錯了！'}答案是 ${x.w}，再來一次`;
   }
-  LOG.push({lv:S.practice?0:S.lv+1,l:x.l,q:((x.p?posText(x.p)+' ':'')+x.zh),a:x.w,pick:k===null?'（時間到）':S.opts[k].w,ok,retry:S.isRetry,ms:Math.round(performance.now()-S.t0)});saveBest();
-  if(!S.isRetry)S.done++;
+  LOG.push({lv:S.practice?0:S.lv+1,l:x.l,q:((x.p?posText(x.p)+' ':'')+x.zh),a:x.w,pick:k===null?'（時間到）':S.opts[k].w,ok,retry:false,ms:Math.round(performance.now()-S.t0)});saveBest();
+  if(S.need<=0){if(!S.miss.has(x.w))S.ok++;S.x=null;}
   $('score').textContent=S.score;$('combo').textContent=S.combo>=2?`🔥 連續 ${S.combo}`:'';
   setTimeout(()=>{moles.forEach(mm=>mm.classList.remove('up'));setTimeout(nextRound,300);},ok?700:1500);
 }
@@ -263,15 +264,15 @@ function levelDone(){
   const max=S.total*25;
   if(!S.practice){
     const prev=BEST[S.lv];
-    if(!prev||S.score>prev.score)BEST[S.lv]={score:S.score,ok:S.ok,total:S.total};
+    if(!prev||S.score>prev.score)BEST[S.lv]={score:S.score,ok:S.ok,total:S.words};
     saveBest();
     $('lvTitle').textContent=`第 ${S.lv+1} 關 完成！`;
-    $('lvMsg').innerHTML=`本關得分 <b>${S.score}</b>　一次答對 ${S.ok} / ${S.total} 題${S.wrong.length?`<br>要再複習：${S.wrong.map(w=>esc(w.w)).join('、')}`:'<br>全部一次答對！'}`;
+    $('lvMsg').innerHTML=`本關得分 <b>${S.score}</b>　沒敲錯就過關 ${S.ok} / ${S.words} 個字${S.wrong.length?`<br>要再複習：${S.wrong.map(w=>esc(w.w)).join('、')}`:'<br>全部一次答對！'}`;
     $('nextBtn').style.display=S.lv<LEVELS.length-1?'':'none';
     $('nextBtn').textContent=S.lv<LEVELS.length-1?`第 ${S.lv+2} 關 ▶`:'';
   }else{
     $('lvTitle').textContent='錯題練習完成！';
-    $('lvMsg').innerHTML=`答對 ${S.ok} / ${S.total} 題（練習不計入證書成績）`;
+    $('lvMsg').innerHTML=`沒敲錯就過關 ${S.ok} / ${S.words} 個字（練習不計入證書成績）`;
     $('nextBtn').style.display='none';
   }
   $('lvWrongBtn').style.display=S.wrong.length?'':'none';
@@ -280,7 +281,7 @@ function levelDone(){
 }
 function renderMap(){
   $('who').textContent=`${P.name}${P.cls?'　'+P.cls:''}`;
-  $('levels').innerHTML=LEVELS.map((L,i)=>{const b=BEST[i];return `<button class="lv${b?' done':''}" data-lv="${i}">第 ${i+1} 關<small>${b?`最佳 ${b.score} 分・${b.ok}/${b.total}`:'10 題'}</small></button>`;}).join('');
+  $('levels').innerHTML=LEVELS.map((L,i)=>{const b=BEST[i];return `<button class="lv${b?' done':''}" data-lv="${i}">第 ${i+1} 關<small>${b?`最佳 ${b.score} 分・${b.ok}/${b.total}`:'10 個字・各敲對 2 次'}</small></button>`;}).join('');
   document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{$('mapScr').classList.remove('on');startLevel(+b.dataset.lv);});
   $('mapScr').classList.add('on');
 }
@@ -299,11 +300,11 @@ function makeCert(){
   g.fillStyle='#444';g.font=F('bold',40);g.fillText('總分',540,540);
   g.fillStyle='#16a34a';g.font=F('bold',150);g.fillText(total,540,690);
   g.fillStyle='#222';g.font=F('bold',40);
-  g.fillText(`完成 ${done.filter(Boolean).length} / ${LEVELS.length} 關　一次答對 ${okSum} / ${qSum} 題`,540,770);
+  g.fillText(`完成 ${done.filter(Boolean).length} / ${LEVELS.length} 關　沒敲錯就過關 ${okSum} / ${qSum} 個字`,540,770);
   // table
   const x0=190,w=700,rowH=68;let y=830;
   g.font=F('bold',34);g.fillStyle='#8b5a2b';g.textAlign='left';
-  g.fillText('關卡',x0+20,y+45);g.textAlign='center';g.fillText('分數',x0+400,y+45);g.fillText('答對',x0+600,y+45);
+  g.fillText('關卡',x0+20,y+45);g.textAlign='center';g.fillText('分數',x0+400,y+45);g.fillText('沒敲錯',x0+600,y+45);
   g.strokeStyle='#d9a441';g.lineWidth=3;g.strokeRect(x0,y,w,rowH*(LEVELS.length+1));
   LEVELS.forEach((_,i)=>{y+=rowH;g.beginPath();g.moveTo(x0,y);g.lineTo(x0+w,y);g.stroke();const b=BEST[i];
     g.textAlign='left';g.fillStyle='#222';g.font=F('',34);g.fillText(`第 ${i+1} 關`,x0+20,y+45);
