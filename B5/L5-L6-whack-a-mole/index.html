@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>B5L5–L6 單字打地鼠</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:Arial,'Noto Sans TC','Microsoft JhengHei',sans-serif;background:linear-gradient(#bfe6ff 0%,#dff3ff 38%,#7ccf6a 38.1%,#5fb350 100%);color:#2b2b2b;overflow-x:hidden;user-select:none;-webkit-user-select:none}
+.top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:8px 10px;z-index:20;background:rgba(255,255,255,.75);backdrop-filter:blur(4px)}
+.top .t{font-weight:700;font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{border:0;border-radius:999px;padding:8px 14px;font:700 15px Arial,'Noto Sans TC',sans-serif;cursor:pointer;background:#fff;color:#333;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn.main{background:#ff7a2f;color:#fff;font-size:20px;padding:12px 28px}
+.btn.alt{background:#3b82f6;color:#fff}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.wrap{max-width:640px;margin:0 auto;padding:58px 12px 20px}
+.hud{display:flex;justify-content:space-between;font-weight:700;font-size:16px;margin:4px 2px 6px}
+.hud b{font-size:20px;color:#d9480f}
+.bar{height:10px;background:rgba(255,255,255,.6);border-radius:9px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444);transform-origin:left}
+.prompt{background:#fff;border-radius:18px;padding:12px 14px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.12);min-height:86px;display:flex;flex-direction:column;justify-content:center}
+.prompt .tag{font-size:13px;color:#888;font-weight:700}
+.prompt .zh{font-size:30px;font-weight:700;line-height:1.25}
+.prompt .pos{color:#c2185b;margin-right:6px}
+.prompt .hint{font-size:14px;color:#666;margin-top:2px}
+.field{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px auto 0;max-width:min(100%,60vh)}
+.hole{position:relative;aspect-ratio:1/1.02;overflow:hidden;border-radius:0 0 50% 50%/0 0 30% 30%}
+.hole::after{content:"";position:absolute;left:6%;right:6%;bottom:4%;height:30%;background:radial-gradient(ellipse at center,#3a2412 0 55%,#5b3a1d 56% 70%,transparent 71%);z-index:1}
+.mole{position:absolute;left:4%;right:4%;bottom:-100%;height:92%;z-index:2;transition:bottom .22s ease-out;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.mole.up{bottom:12%}
+.mole .body{position:relative;width:66%;height:52%;flex:none;background:#8b5a2b;border-radius:50% 50% 40% 40%;box-shadow:inset -6px -8px 0 rgba(0,0,0,.15)}
+.mole .body::before,.mole .body::after{content:"";position:absolute;top:30%;width:12%;height:12%;background:#222;border-radius:50%}
+.mole .body::before{left:30%}.mole .body::after{right:30%}
+.mole .nose{position:absolute;left:42%;top:46%;width:16%;height:12%;background:#ff8fa3;border-radius:50%}
+.mole .sign{position:relative;width:100%;margin-bottom:3px;background:#fffbe6;border:3px solid #d9a441;border-radius:10px;padding:4px 2px;text-align:center;font-weight:700;font-size:17px;line-height:1.15;word-break:break-word;z-index:3;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.mole .sign.ph{font-size:14px}
+.mole.hit .body{background:#6b4423;transform:scaleY(.7);transform-origin:bottom}
+.mole.ok .sign{background:#bbf7d0;border-color:#16a34a}
+.mole.bad .sign{background:#fecaca;border-color:#dc2626;animation:shake .3s}
+.mole.show .sign{background:#bbf7d0;border-color:#16a34a;box-shadow:0 0 0 4px rgba(22,163,74,.35)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pow{position:absolute;z-index:30;font-size:34px;font-weight:700;pointer-events:none;animation:pow .6s forwards}
+@keyframes pow{to{transform:translateY(-40px) scale(1.3);opacity:0}}
+.fb{min-height:30px;text-align:center;font-weight:700;font-size:18px;margin-top:10px;color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.35)}
+.screen{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(20,40,20,.55);padding:16px}
+.screen.on{display:flex}
+.card{background:#fff;border-radius:20px;padding:20px;max-width:460px;width:100%;max-height:92vh;overflow:auto;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.card h1{margin:4px 0 6px;font-size:28px}
+.card p{margin:6px 0;line-height:1.5;color:#444;font-size:15px}
+.card input{width:100%;font:18px Arial,'Noto Sans TC',sans-serif;padding:10px 12px;margin:6px 0;border:2px solid #ddd;border-radius:12px}
+.card .rules{text-align:left;background:#f6f8fa;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.6}
+.card img{width:100%;border-radius:12px;margin:8px 0}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.err{color:#dc2626;font-size:14px;min-height:18px}
+#qrbox svg{width:min(80vw,360px);height:auto}
+.small{font-size:13px;color:#777;word-break:break-all}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:12px 0}
+.lv{border:0;border-radius:14px;padding:12px 6px;background:#fff7e6;box-shadow:0 3px 0 #d9a441;font:700 18px Arial,'Noto Sans TC',sans-serif;cursor:pointer}
+.lv small{display:block;font-size:13px;color:#777;font-weight:400;margin-top:4px}
+.lv.done{background:#dcfce7;box-shadow:0 3px 0 #16a34a}
+.log{text-align:left;font-size:14px;max-height:55vh;overflow:auto;border:1px solid #eee;border-radius:10px}
+.log h4{margin:0;padding:6px 10px;background:#f3f4f6;font-size:14px;position:sticky;top:0}
+.log .r{display:flex;gap:8px;padding:6px 10px;border-top:1px solid #f1f1f1;align-items:baseline}
+.log .r .m{font-weight:700;width:18px}.log .r.ok .m{color:#16a34a}.log .r.no .m{color:#dc2626}
+.log .r .q{flex:1}.log .r .a{font-weight:700}.log .r .p{color:#dc2626;text-decoration:line-through;margin-right:4px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="t">B5L5–L6 單字打地鼠</div>
+  <button class="btn" id="musicBtn">🎵 音樂開</button>
+  <button class="btn" id="qrBtn">QR Code</button>
+</div>
+
+<div class="wrap">
+  <div class="hud"><span>分數 <b id="score">0</b></span><span id="combo"></span><span id="count">0 / 0</span></div>
+  <div class="bar"><i id="tbar"></i></div>
+  <div class="prompt" id="prompt"><div class="zh">按「開始」打地鼠！</div></div>
+  <div class="field" id="field"></div>
+  <div class="fb" id="fb"></div>
+</div>
+
+<div class="screen on" id="startScr"><div class="card">
+  <h1>🔨 單字打地鼠</h1>
+  <p>B5 Lesson 5 ＋ Lesson 6 單字片語（混合出題）</p>
+  <div class="rules">
+    1. 上方會出現中文意思（和詞性）。<br>
+    2. 地鼠舉著英文冒出來，<b>敲中正確的那一隻</b>！<br>
+    3. 共 5 關，每關 10 題，越後面的關卡地鼠越快。<br>
+    4. 越快敲中分數越高；連續答對有加分。<br>
+    5. 答錯或時間到的字，這一關最後會再出現一次；之後可以按「錯題再練」。<br>
+    6. 每一題都會留下答題記錄，可隨時查看。<br>
+    7. 闖完關卡後按「領取證書」，存下證書給老師登記成績。
+  </div>
+  <input id="name" placeholder="你的名字（必填）" maxlength="20">
+  <input id="cls" placeholder="班級座號（選填）" maxlength="20">
+  <div class="err" id="err"></div>
+  <button class="btn main" id="startBtn">開始</button>
+</div></div>
+
+<div class="screen" id="mapScr"><div class="card">
+  <h1>選擇關卡</h1>
+  <p id="who"></p>
+  <div id="levels" class="levels"></div>
+  <div class="row"><button class="btn main" id="certBtn">🏅 領取證書（登記成績）</button><button class="btn" data-log="1">📋 答題記錄</button></div>
+</div></div>
+
+<div class="screen" id="lvScr"><div class="card">
+  <h1 id="lvTitle">過關！</h1>
+  <p id="lvMsg"></p>
+  <div class="row">
+    <button class="btn main" id="nextBtn">下一關 ▶</button>
+    <button class="btn alt" id="replayBtn">重玩本關</button>
+    <button class="btn" id="lvWrongBtn">錯題再練</button>
+    <button class="btn" id="mapBtn">關卡選單</button>
+    <button class="btn" data-log="1">📋 答題記錄</button>
+  </div>
+</div></div>
+
+<div class="screen" id="endScr"><div class="card">
+  <h1>🏅 得分證書</h1>
+  <p>長按圖片可以存起來，或直接截圖，交給老師登記成績。</p>
+  <img id="cert" alt="得分證書">
+  <div class="row">
+    <button class="btn alt" id="backMapBtn">回關卡選單</button>
+    <button class="btn main" id="wrongBtn">錯題再練</button>
+    <button class="btn" data-log="1">📋 答題記錄</button>
+  </div>
+</div></div>
+
+<div class="screen" id="logScr"><div class="card">
+  <h1>📋 答題記錄</h1>
+  <p id="logSum"></p>
+  <div id="logList" class="log"></div>
+  <div class="row"><button class="btn alt" id="logClose">關閉</button><button class="btn main" id="logWrong">錯題再練</button></div>
+</div></div>
+
+<div class="screen" id="qrScr"><div class="card">
+  <h1>掃描進入遊戲</h1>
+  <div id="qrbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="M4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM7,4h1v1h-1zM8,4h1v1h-1zM9,4h1v1h-1zM10,4h1v1h-1zM13,4h1v1h-1zM17,4h1v1h-1zM18,4h1v1h-1zM19,4h1v1h-1zM21,4h1v1h-1zM22,4h1v1h-1zM24,4h1v1h-1zM27,4h1v1h-1zM28,4h1v1h-1zM29,4h1v1h-1zM30,4h1v1h-1zM34,4h1v1h-1zM35,4h1v1h-1zM36,4h1v1h-1zM37,4h1v1h-1zM38,4h1v1h-1zM39,4h1v1h-1zM40,4h1v1h-1zM4,5h1v1h-1zM10,5h1v1h-1zM13,5h1v1h-1zM16,5h1v1h-1zM17,5h1v1h-1zM18,5h1v1h-1zM20,5h1v1h-1zM21,5h1v1h-1zM23,5h1v1h-1zM26,5h1v1h-1zM29,5h1v1h-1zM30,5h1v1h-1zM31,5h1v1h-1zM34,5h1v1h-1zM40,5h1v1h-1zM4,6h1v1h-1zM6,6h1v1h-1zM7,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM13,6h1v1h-1zM17,6h1v1h-1zM20,6h1v1h-1zM23,6h1v1h-1zM24,6h1v1h-1zM25,6h1v1h-1zM28,6h1v1h-1zM31,6h1v1h-1zM32,6h1v1h-1zM34,6h1v1h-1zM36,6h1v1h-1zM37,6h1v1h-1zM38,6h1v1h-1zM40,6h1v1h-1zM4,7h1v1h-1zM6,7h1v1h-1zM7,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM12,7h1v1h-1zM14,7h1v1h-1zM17,7h1v1h-1zM18,7h1v1h-1zM19,7h1v1h-1zM20,7h1v1h-1zM21,7h1v1h-1zM22,7h1v1h-1zM23,7h1v1h-1zM26,7h1v1h-1zM28,7h1v1h-1zM29,7h1v1h-1zM30,7h1v1h-1zM34,7h1v1h-1zM36,7h1v1h-1zM37,7h1v1h-1zM38,7h1v1h-1zM40,7h1v1h-1zM4,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM13,8h1v1h-1zM16,8h1v1h-1zM17,8h1v1h-1zM18,8h1v1h-1zM22,8h1v1h-1zM23,8h1v1h-1zM24,8h1v1h-1zM27,8h1v1h-1zM28,8h1v1h-1zM32,8h1v1h-1zM34,8h1v1h-1zM36,8h1v1h-1zM37,8h1v1h-1zM38,8h1v1h-1zM40,8h1v1h-1zM4,9h1v1h-1zM10,9h1v1h-1zM12,9h1v1h-1zM20,9h1v1h-1zM22,9h1v1h-1zM24,9h1v1h-1zM25,9h1v1h-1zM26,9h1v1h-1zM28,9h1v1h-1zM29,9h1v1h-1zM30,9h1v1h-1zM31,9h1v1h-1zM32,9h1v1h-1zM34,9h1v1h-1zM40,9h1v1h-1zM4,10h1v1h-1zM5,10h1v1h-1zM6,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM9,10h1v1h-1zM10,10h1v1h-1zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h1v1h-1zM28,10h1v1h-1zM30,10h1v1h-1zM32,10h1v1h-1zM34,10h1v1h-1zM35,10h1v1h-1zM36,10h1v1h-1zM37,10h1v1h-1zM38,10h1v1h-1zM39,10h1v1h-1zM40,10h1v1h-1zM12,11h1v1h-1zM17,11h1v1h-1zM19,11h1v1h-1zM25,11h1v1h-1zM26,11h1v1h-1zM27,11h1v1h-1zM28,11h1v1h-1zM31,11h1v1h-1zM32,11h1v1h-1zM4,12h1v1h-1zM6,12h1v1h-1zM7,12h1v1h-1zM8,12h1v1h-1zM9,12h1v1h-1zM10,12h1v1h-1zM14,12h1v1h-1zM15,12h1v1h-1zM18,12h1v1h-1zM22,12h1v1h-1zM23,12h1v1h-1zM24,12h1v1h-1zM26,12h1v1h-1zM28,12h1v1h-1zM29,12h1v1h-1zM31,12h1v1h-1zM34,12h1v1h-1zM35,12h1v1h-1zM36,12h1v1h-1zM37,12h1v1h-1zM38,12h1v1h-1zM4,13h1v1h-1zM5,13h1v1h-1zM7,13h1v1h-1zM14,13h1v1h-1zM15,13h1v1h-1zM19,13h1v1h-1zM20,13h1v1h-1zM21,13h1v1h-1zM25,13h1v1h-1zM27,13h1v1h-1zM29,13h1v1h-1zM31,13h1v1h-1zM32,13h1v1h-1zM34,13h1v1h-1zM35,13h1v1h-1zM38,13h1v1h-1zM39,13h1v1h-1zM4,14h1v1h-1zM7,14h1v1h-1zM9,14h1v1h-1zM10,14h1v1h-1zM11,14h1v1h-1zM12,14h1v1h-1zM13,14h1v1h-1zM16,14h1v1h-1zM17,14h1v1h-1zM18,14h1v1h-1zM21,14h1v1h-1zM24,14h1v1h-1zM26,14h1v1h-1zM31,14h1v1h-1zM32,14h1v1h-1zM34,14h1v1h-1zM35,14h1v1h-1zM36,14h1v1h-1zM37,14h1v1h-1zM38,14h1v1h-1zM39,14h1v1h-1zM40,14h1v1h-1zM6,15h1v1h-1zM12,15h1v1h-1zM18,15h1v1h-1zM20,15h1v1h-1zM25,15h1v1h-1zM26,15h1v1h-1zM31,15h1v1h-1zM32,15h1v1h-1zM33,15h1v1h-1zM35,15h1v1h-1zM36,15h1v1h-1zM40,15h1v1h-1zM4,16h1v1h-1zM5,16h1v1h-1zM8,16h1v1h-1zM10,16h1v1h-1zM11,16h1v1h-1zM12,16h1v1h-1zM14,16h1v1h-1zM15,16h1v1h-1zM17,16h1v1h-1zM18,16h1v1h-1zM20,16h1v1h-1zM21,16h1v1h-1zM26,16h1v1h-1zM27,16h1v1h-1zM29,16h1v1h-1zM30,16h1v1h-1zM33,16h1v1h-1zM34,16h1v1h-1zM36,16h1v1h-1zM37,16h1v1h-1zM38,16h1v1h-1zM39,16h1v1h-1zM40,16h1v1h-1zM6,17h1v1h-1zM8,17h1v1h-1zM17,17h1v1h-1zM21,17h1v1h-1zM22,17h1v1h-1zM23,17h1v1h-1zM24,17h1v1h-1zM27,17h1v1h-1zM28,17h1v1h-1zM29,17h1v1h-1zM30,17h1v1h-1zM32,17h1v1h-1zM35,17h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM10,18h1v1h-1zM14,18h1v1h-1zM16,18h1v1h-1zM19,18h1v1h-1zM20,18h1v1h-1zM21,18h1v1h-1zM25,18h1v1h-1zM26,18h1v1h-1zM28,18h1v1h-1zM30,18h1v1h-1zM31,18h1v1h-1zM34,18h1v1h-1zM35,18h1v1h-1zM36,18h1v1h-1zM37,18h1v1h-1zM39,18h1v1h-1zM40,18h1v1h-1zM8,19h1v1h-1zM9,19h1v1h-1zM11,19h1v1h-1zM13,19h1v1h-1zM15,19h1v1h-1zM16,19h1v1h-1zM17,19h1v1h-1zM19,19h1v1h-1zM21,19h1v1h-1zM22,19h1v1h-1zM23,19h1v1h-1zM24,19h1v1h-1zM25,19h1v1h-1zM26,19h1v1h-1zM28,19h1v1h-1zM30,19h1v1h-1zM35,19h1v1h-1zM36,19h1v1h-1zM39,19h1v1h-1zM40,19h1v1h-1zM5,20h1v1h-1zM7,20h1v1h-1zM10,20h1v1h-1zM11,20h1v1h-1zM15,20h1v1h-1zM17,20h1v1h-1zM18,20h1v1h-1zM19,20h1v1h-1zM20,20h1v1h-1zM23,20h1v1h-1zM26,20h1v1h-1zM28,20h1v1h-1zM29,20h1v1h-1zM30,20h1v1h-1zM34,20h1v1h-1zM36,20h1v1h-1zM38,20h1v1h-1zM39,20h1v1h-1zM40,20h1v1h-1zM5,21h1v1h-1zM7,21h1v1h-1zM8,21h1v1h-1zM9,21h1v1h-1zM13,21h1v1h-1zM14,21h1v1h-1zM15,21h1v1h-1zM18,21h1v1h-1zM19,21h1v1h-1zM22,21h1v1h-1zM24,21h1v1h-1zM27,21h1v1h-1zM28,21h1v1h-1zM30,21h1v1h-1zM33,21h1v1h-1zM39,21h1v1h-1zM5,22h1v1h-1zM7,22h1v1h-1zM8,22h1v1h-1zM10,22h1v1h-1zM14,22h1v1h-1zM15,22h1v1h-1zM16,22h1v1h-1zM18,22h1v1h-1zM19,22h1v1h-1zM20,22h1v1h-1zM21,22h1v1h-1zM23,22h1v1h-1zM25,22h1v1h-1zM29,22h1v1h-1zM31,22h1v1h-1zM32,22h1v1h-1zM38,22h1v1h-1zM39,22h1v1h-1zM40,22h1v1h-1zM4,23h1v1h-1zM5,23h1v1h-1zM7,23h1v1h-1zM8,23h1v1h-1zM11,23h1v1h-1zM19,23h1v1h-1zM23,23h1v1h-1zM24,23h1v1h-1zM25,23h1v1h-1zM26,23h1v1h-1zM27,23h1v1h-1zM28,23h1v1h-1zM30,23h1v1h-1zM31,23h1v1h-1zM32,23h1v1h-1zM34,23h1v1h-1zM36,23h1v1h-1zM40,23h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM7,24h1v1h-1zM8,24h1v1h-1zM10,24h1v1h-1zM11,24h1v1h-1zM12,24h1v1h-1zM13,24h1v1h-1zM15,24h1v1h-1zM16,24h1v1h-1zM19,24h1v1h-1zM20,24h1v1h-1zM21,24h1v1h-1zM23,24h1v1h-1zM26,24h1v1h-1zM27,24h1v1h-1zM29,24h1v1h-1zM30,24h1v1h-1zM31,24h1v1h-1zM33,24h1v1h-1zM34,24h1v1h-1zM36,24h1v1h-1zM37,24h1v1h-1zM38,24h1v1h-1zM6,25h1v1h-1zM7,25h1v1h-1zM8,25h1v1h-1zM9,25h1v1h-1zM13,25h1v1h-1zM15,25h1v1h-1zM23,25h1v1h-1zM26,25h1v1h-1zM27,25h1v1h-1zM28,25h1v1h-1zM32,25h1v1h-1zM37,25h1v1h-1zM4,26h1v1h-1zM10,26h1v1h-1zM12,26h1v1h-1zM13,26h1v1h-1zM15,26h1v1h-1zM16,26h1v1h-1zM19,26h1v1h-1zM20,26h1v1h-1zM22,26h1v1h-1zM26,26h1v1h-1zM28,26h1v1h-1zM29,26h1v1h-1zM30,26h1v1h-1zM31,26h1v1h-1zM32,26h1v1h-1zM33,26h1v1h-1zM34,26h1v1h-1zM35,26h1v1h-1zM36,26h1v1h-1zM37,26h1v1h-1zM39,26h1v1h-1zM40,26h1v1h-1zM12,27h1v1h-1zM16,27h1v1h-1zM19,27h1v1h-1zM20,27h1v1h-1zM23,27h1v1h-1zM25,27h1v1h-1zM26,27h1v1h-1zM27,27h1v1h-1zM30,27h1v1h-1zM32,27h1v1h-1zM33,27h1v1h-1zM34,27h1v1h-1zM35,27h1v1h-1zM36,27h1v1h-1zM39,27h1v1h-1zM40,27h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM7,28h1v1h-1zM8,28h1v1h-1zM9,28h1v1h-1zM10,28h1v1h-1zM12,28h1v1h-1zM14,28h1v1h-1zM15,28h1v1h-1zM16,28h1v1h-1zM19,28h1v1h-1zM22,28h1v1h-1zM26,28h1v1h-1zM28,28h1v1h-1zM29,28h1v1h-1zM30,28h1v1h-1zM31,28h1v1h-1zM32,28h1v1h-1zM34,28h1v1h-1zM36,28h1v1h-1zM38,28h1v1h-1zM39,28h1v1h-1zM4,29h1v1h-1zM6,29h1v1h-1zM8,29h1v1h-1zM9,29h1v1h-1zM11,29h1v1h-1zM14,29h1v1h-1zM15,29h1v1h-1zM16,29h1v1h-1zM19,29h1v1h-1zM20,29h1v1h-1zM25,29h1v1h-1zM27,29h1v1h-1zM29,29h1v1h-1zM35,29h1v1h-1zM38,29h1v1h-1zM4,30h1v1h-1zM6,30h1v1h-1zM10,30h1v1h-1zM11,30h1v1h-1zM13,30h1v1h-1zM14,30h1v1h-1zM15,30h1v1h-1zM16,30h1v1h-1zM21,30h1v1h-1zM22,30h1v1h-1zM24,30h1v1h-1zM25,30h1v1h-1zM26,30h1v1h-1zM31,30h1v1h-1zM34,30h1v1h-1zM35,30h1v1h-1zM36,30h1v1h-1zM37,30h1v1h-1zM39,30h1v1h-1zM40,30h1v1h-1zM4,31h1v1h-1zM6,31h1v1h-1zM9,31h1v1h-1zM12,31h1v1h-1zM13,31h1v1h-1zM14,31h1v1h-1zM15,31h1v1h-1zM17,31h1v1h-1zM18,31h1v1h-1zM20,31h1v1h-1zM22,31h1v1h-1zM23,31h1v1h-1zM24,31h1v1h-1zM25,31h1v1h-1zM27,31h1v1h-1zM28,31h1v1h-1zM30,31h1v1h-1zM31,31h1v1h-1zM32,31h1v1h-1zM33,31h1v1h-1zM34,31h1v1h-1zM39,31h1v1h-1zM40,31h1v1h-1zM4,32h1v1h-1zM8,32h1v1h-1zM10,32h1v1h-1zM11,32h1v1h-1zM16,32h1v1h-1zM17,32h1v1h-1zM18,32h1v1h-1zM21,32h1v1h-1zM23,32h1v1h-1zM26,32h1v1h-1zM29,32h1v1h-1zM30,32h1v1h-1zM32,32h1v1h-1zM33,32h1v1h-1zM34,32h1v1h-1zM35,32h1v1h-1zM36,32h1v1h-1zM37,32h1v1h-1zM38,32h1v1h-1zM12,33h1v1h-1zM13,33h1v1h-1zM14,33h1v1h-1zM16,33h1v1h-1zM18,33h1v1h-1zM20,33h1v1h-1zM21,33h1v1h-1zM22,33h1v1h-1zM23,33h1v1h-1zM24,33h1v1h-1zM27,33h1v1h-1zM28,33h1v1h-1zM29,33h1v1h-1zM31,33h1v1h-1zM32,33h1v1h-1zM36,33h1v1h-1zM37,33h1v1h-1zM4,34h1v1h-1zM5,34h1v1h-1zM6,34h1v1h-1zM7,34h1v1h-1zM8,34h1v1h-1zM9,34h1v1h-1zM10,34h1v1h-1zM13,34h1v1h-1zM15,34h1v1h-1zM16,34h1v1h-1zM17,34h1v1h-1zM19,34h1v1h-1zM21,34h1v1h-1zM24,34h1v1h-1zM25,34h1v1h-1zM26,34h1v1h-1zM28,34h1v1h-1zM32,34h1v1h-1zM34,34h1v1h-1zM36,34h1v1h-1zM38,34h1v1h-1zM40,34h1v1h-1zM4,35h1v1h-1zM10,35h1v1h-1zM12,35h1v1h-1zM14,35h1v1h-1zM17,35h1v1h-1zM19,35h1v1h-1zM20,35h1v1h-1zM21,35h1v1h-1zM22,35h1v1h-1zM24,35h1v1h-1zM25,35h1v1h-1zM28,35h1v1h-1zM32,35h1v1h-1zM36,35h1v1h-1zM37,35h1v1h-1zM4,36h1v1h-1zM6,36h1v1h-1zM7,36h1v1h-1zM8,36h1v1h-1zM10,36h1v1h-1zM12,36h1v1h-1zM13,36h1v1h-1zM15,36h1v1h-1zM16,36h1v1h-1zM19,36h1v1h-1zM20,36h1v1h-1zM26,36h1v1h-1zM28,36h1v1h-1zM29,36h1v1h-1zM30,36h1v1h-1zM31,36h1v1h-1zM32,36h1v1h-1zM33,36h1v1h-1zM34,36h1v1h-1zM35,36h1v1h-1zM36,36h1v1h-1zM38,36h1v1h-1zM40,36h1v1h-1zM4,37h1v1h-1zM6,37h1v1h-1zM7,37h1v1h-1zM8,37h1v1h-1zM10,37h1v1h-1zM12,37h1v1h-1zM17,37h1v1h-1zM19,37h1v1h-1zM22,37h1v1h-1zM23,37h1v1h-1zM27,37h1v1h-1zM29,37h1v1h-1zM31,37h1v1h-1zM32,37h1v1h-1zM33,37h1v1h-1zM34,37h1v1h-1zM36,37h1v1h-1zM37,37h1v1h-1zM38,37h1v1h-1zM40,37h1v1h-1zM4,38h1v1h-1zM6,38h1v1h-1zM7,38h1v1h-1zM8,38h1v1h-1zM10,38h1v1h-1zM12,38h1v1h-1zM13,38h1v1h-1zM14,38h1v1h-1zM15,38h1v1h-1zM16,38h1v1h-1zM19,38h1v1h-1zM20,38h1v1h-1zM22,38h1v1h-1zM24,38h1v1h-1zM25,38h1v1h-1zM29,38h1v1h-1zM30,38h1v1h-1zM32,38h1v1h-1zM39,38h1v1h-1zM40,38h1v1h-1zM4,39h1v1h-1zM10,39h1v1h-1zM13,39h1v1h-1zM14,39h1v1h-1zM15,39h1v1h-1zM17,39h1v1h-1zM18,39h1v1h-1zM19,39h1v1h-1zM24,39h1v1h-1zM25,39h1v1h-1zM28,39h1v1h-1zM31,39h1v1h-1zM33,39h1v1h-1zM36,39h1v1h-1zM40,39h1v1h-1zM4,40h1v1h-1zM5,40h1v1h-1zM6,40h1v1h-1zM7,40h1v1h-1zM8,40h1v1h-1zM9,40h1v1h-1zM10,40h1v1h-1zM12,40h1v1h-1zM13,40h1v1h-1zM14,40h1v1h-1zM16,40h1v1h-1zM19,40h1v1h-1zM21,40h1v1h-1zM24,40h1v1h-1zM26,40h1v1h-1zM29,40h1v1h-1zM33,40h1v1h-1zM36,40h1v1h-1zM38,40h1v1h-1zM39,40h1v1h-1zM40,40h1v1h-1z" fill="#000"/></svg></div>
+  <p class="small">https://changjenhsin0602.github.io/grade12-english/B5/L5-L6-whack-a-mole/</p>
+  <div class="row"><button class="btn alt" id="qrClose">關閉</button></div>
+</div></div>
+
+<script>
+const ITEMS=[{"w": "charm", "p": "n.", "zh": "小飾物；魅力", "l": "L5", "ph": 0}, {"w": "trend", "p": "n.", "zh": "趨勢", "l": "L5", "ph": 0}, {"w": "raise", "p": "vt.", "zh": "提出", "l": "L5", "ph": 0}, {"w": "comfort", "p": "n.", "zh": "安慰；舒適", "l": "L5", "ph": 0}, {"w": "nowadays", "p": "adv.", "zh": "現今", "l": "L5", "ph": 0}, {"w": "considerable", "p": "adj.", "zh": "相當多的", "l": "L5", "ph": 0}, {"w": "stress", "p": "n.", "zh": "壓力", "l": "L5", "ph": 0}, {"w": "companion", "p": "n.", "zh": "夥伴", "l": "L5", "ph": 0}, {"w": "relief", "p": "n.", "zh": "解脫；舒緩", "l": "L5", "ph": 0}, {"w": "hardship", "p": "n.", "zh": "困難", "l": "L5", "ph": 0}, {"w": "discuss", "p": "vt.", "zh": "討論", "l": "L5", "ph": 0}, {"w": "individual", "p": "n.", "zh": "個人", "l": "L5", "ph": 0}, {"w": "major", "p": "adj.", "zh": "主要的", "l": "L5", "ph": 0}, {"w": "influence", "p": "n.", "zh": "影響力；影響", "l": "L5", "ph": 0}, {"w": "sharply", "p": "adv.", "zh": "急劇地", "l": "L5", "ph": 0}, {"w": "playful", "p": "adj.", "zh": "有趣的", "l": "L5", "ph": 0}, {"w": "fashion", "p": "n.", "zh": "時尚；流行款式", "l": "L5", "ph": 0}, {"w": "ease", "p": "vt./vi.", "zh": "緩解；減輕", "l": "L5", "ph": 0}, {"w": "conversation", "p": "n.", "zh": "談話", "l": "L5", "ph": 0}, {"w": "fix one’s eyes on", "p": "", "zh": "盯著看", "l": "L5", "ph": 1}, {"w": "be crazy about", "p": "", "zh": "對⋯⋯著迷", "l": "L5", "ph": 1}, {"w": "be faced with", "p": "", "zh": "面臨", "l": "L5", "ph": 1}, {"w": "as a result of", "p": "", "zh": "由於", "l": "L5", "ph": 1}, {"w": "on top of that", "p": "", "zh": "除此之外", "l": "L5", "ph": 1}, {"w": "tourist", "p": "n.", "zh": "觀光客", "l": "L6", "ph": 0}, {"w": "flock", "p": "vi.", "zh": "聚集", "l": "L6", "ph": 0}, {"w": "annual", "p": "adj.", "zh": "每年的", "l": "L6", "ph": 0}, {"w": "benefit", "p": "vi./vt.", "zh": "得利於；使受益", "l": "L6", "ph": 0}, {"w": "expansion", "p": "n.", "zh": "擴張", "l": "L6", "ph": 0}, {"w": "burden", "p": "n.", "zh": "負擔", "l": "L6", "ph": 0}, {"w": "resident", "p": "n.", "zh": "居民", "l": "L6", "ph": 0}, {"w": "litter", "p": "vi./vt.", "zh": "亂丟（垃圾）", "l": "L6", "ph": 0}, {"w": "furthermore", "p": "adv.", "zh": "此外", "l": "L6", "ph": 0}, {"w": "rented", "p": "adj.", "zh": "租借的", "l": "L6", "ph": 0}, {"w": "property", "p": "n.", "zh": "房產", "l": "L6", "ph": 0}, {"w": "elsewhere", "p": "adv.", "zh": "（在或去）別處", "l": "L6", "ph": 0}, {"w": "practical", "p": "adj.", "zh": "切實可行的；實際的", "l": "L6", "ph": 0}, {"w": "measure", "p": "n.", "zh": "方法；措施", "l": "L6", "ph": 0}, {"w": "impact", "p": "n.", "zh": "巨大影響；衝擊", "l": "L6", "ph": 0}, {"w": "detailed", "p": "adj.", "zh": "詳細的", "l": "L6", "ph": 0}, {"w": "financial", "p": "adj.", "zh": "財務的；金融的", "l": "L6", "ph": 0}, {"w": "disturb", "p": "vt.", "zh": "打擾", "l": "L6", "ph": 0}, {"w": "attempt", "p": "vt.", "zh": "試圖", "l": "L6", "ph": 0}, {"w": "have sth. on one’s hands", "p": "", "zh": "有⋯⋯問題要處理", "l": "L6", "ph": 1}, {"w": "be fed up with", "p": "", "zh": "受夠了⋯⋯", "l": "L6", "ph": 1}, {"w": "kick sb. out (of sth.)", "p": "", "zh": "驅逐某人", "l": "L6", "ph": 1}, {"w": "be sick of", "p": "", "zh": "厭惡", "l": "L6", "ph": 1}, {"w": "at once", "p": "", "zh": "同時；立刻", "l": "L6", "ph": 1}, {"w": "strike a balance", "p": "", "zh": "取得平衡", "l": "L6", "ph": 1}];
+const N_MOLES=4;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- audio ---------- */
+let AC=null,musicOn=true,musicTimer=null,musicGain=null;
+function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();musicGain=AC.createGain();musicGain.gain.value=.08;musicGain.connect(AC.destination);}if(AC.state==='suspended')AC.resume();return AC;}
+function tone(f,t0,d,type='square',g=.15,dest=null){const a=ac(),o=a.createOscillator(),v=a.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,t0);v.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(v);v.connect(dest||a.destination);o.start(t0);o.stop(t0+d+.02);}
+function sfx(kind){if(!AC)return;const t=AC.currentTime;
+  if(kind==='ok'){tone(784,t,.1,'square',.12);tone(1046,t+.08,.18,'square',.12);}
+  else if(kind==='bad'){tone(220,t,.25,'sawtooth',.12);tone(160,t+.12,.3,'sawtooth',.1);}
+  else if(kind==='bonk'){tone(140,t,.08,'triangle',.3);}
+  else if(kind==='end'){[523,659,784,1046].forEach((f,i)=>tone(f,t+i*.12,.3,'square',.1));}}
+const MEL=[392,0,523,0,659,523,392,0,440,0,523,0,587,523,440,0,392,0,523,0,659,784,659,523,587,0,494,0,523,0,0,0];
+const BASS=[131,131,196,196,175,175,196,196];
+function startMusic(){stopMusic();if(!musicOn)return;const a=ac();let step=0;const spb=.16;let next=a.currentTime+.05;
+  musicTimer=setInterval(()=>{while(next<a.currentTime+.3){const f=MEL[step%MEL.length];if(f)tone(f,next,spb*.9,'square',.5,musicGain);
+      if(step%4===0)tone(BASS[(step/4|0)%BASS.length],next,spb*3.5,'triangle',.9,musicGain);next+=spb;step++;}},100);}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
+$('musicBtn').onclick=()=>{musicOn=!musicOn;$('musicBtn').textContent=musicOn?'🎵 音樂開':'🔇 音樂關';if(musicOn&&S&&S.playing)startMusic();else stopMusic();};
+
+/* ---------- QR ---------- */
+$('qrBtn').onclick=()=>$('qrScr').classList.add('on');
+$('qrClose').onclick=()=>$('qrScr').classList.remove('on');
+
+/* ---------- board ---------- */
+const field=$('field');
+for(let i=0;i<9;i++){const h=document.createElement('div');h.className='hole';h.innerHTML=`<div class="mole" data-h="${i}"><div class="sign"></div><div class="body"><div class="nose"></div></div></div>`;field.appendChild(h);}
+const moles=[...document.querySelectorAll('.mole')];
+moles.forEach(m=>m.addEventListener('pointerdown',e=>{e.preventDefault();hit(m,e);}));
+
+/* ---------- levels (fixed sets, 10 per level, short level filled by repeats) ---------- */
+const PER=10;
+function seeded(seed){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
+const LEVELS=(()=>{const r=seeded(5566),a=ITEMS.slice();for(let i=a.length-1;i>0;i--){const j=(r()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}
+  const out=[];for(let i=0;i<a.length;i+=PER)out.push(a.slice(i,i+PER));
+  const last=out[out.length-1];let k=0;while(last.length<PER){const c=a[k++];if(!last.includes(c))last.push(c);}
+  return out;})();
+const SPEED=[8000,7500,7000,6500,6000];
+const BEST={};let LOG=[];const WRONG_ALL=new Map();
+try{Object.assign(BEST,JSON.parse(localStorage.getItem('b5l56mole')||'{}'));LOG=JSON.parse(localStorage.getItem('b5l56mole_log')||'[]');}catch(e){}
+function saveBest(){try{localStorage.setItem('b5l56mole',JSON.stringify(BEST));localStorage.setItem('b5l56mole_log',JSON.stringify(LOG.slice(-400)));}catch(e){}}
+
+/* ---------- game ---------- */
+let S=null,P={name:'',cls:''},roundTimer=null,hopTimer=null,raf=null,ROUND_MS=8000;
+function posText(p){return p.replace(/^vt\.vi\.$/,'vt./vi.').replace(/^vi\.vt\.$/,'vi./vt.');}
+function startLevel(lv,list){
+  ROUND_MS=SPEED[Math.min(lv,SPEED.length-1)];
+  S={lv,src:list,practice:!!list,queue:shuf(list||LEVELS[lv]),total:(list||LEVELS[lv]).length,done:0,score:0,ok:0,combo:0,best:0,wrong:[],retried:new Set(),playing:true,locked:true};
+  $('score').textContent='0';$('combo').textContent='';
+  if(musicOn)startMusic();
+  nextRound();
+}
+function distractors(x){
+  const same=ITEMS.filter(y=>y!==x&&y.ph===x.ph&&y.w!==x.w);
+  const samePos=shuf(same.filter(y=>y.p===x.p)),other=shuf(same.filter(y=>y.p!==x.p));
+  return [...samePos,...other].slice(0,N_MOLES-1);
+}
+function nextRound(){
+  clearTimeout(roundTimer);clearTimeout(hopTimer);cancelAnimationFrame(raf);
+  if(!S.queue.length)return levelDone();
+  const x=S.queue.shift();S.x=x;S.isRetry=S.retried.has(x.w);
+  const label=S.practice?'錯題練習':`第 ${S.lv+1} 關`;
+  $('count').textContent=`${label}　${Math.min(S.done+1,S.total)} / ${S.total}${S.isRetry?'（再挑戰）':''}`;
+  $('prompt').innerHTML=`<div class="tag">${x.l}${x.ph?'　片語':'　單字'}</div><div class="zh">${x.p?`<span class="pos">${esc(posText(x.p))}</span>`:''}${esc(x.zh)}</div><div class="hint">敲中正確的英文！</div>`;
+  $('fb').textContent='';
+  S.opts=shuf([x,...distractors(x)]);
+  moles.forEach(m=>{m.className='mole';});
+  placeMoles();
+  S.locked=false;S.t0=performance.now();
+  const tick=()=>{const r=1-(performance.now()-S.t0)/ROUND_MS;$('tbar').style.transform=`scaleX(${Math.max(0,r)})`;if(r>0&&!S.locked)raf=requestAnimationFrame(tick);};tick();
+  hopTimer=setTimeout(()=>{if(!S.locked)hop();},ROUND_MS*.5);
+  roundTimer=setTimeout(()=>{if(!S.locked)resolve(null);},ROUND_MS);
+}
+function placeMoles(){
+  const holes=shuf([...Array(9).keys()]).slice(0,S.opts.length);S.map={};
+  moles.forEach(m=>{m.classList.remove('up');m.dataset.k='';});
+  holes.forEach((h,k)=>{const m=moles[h];m.dataset.k=k;const sg=m.querySelector('.sign');sg.textContent=S.opts[k].w;sg.className='sign'+(S.opts[k].w.length>11?' ph':'');S.map[k]=m;});
+  requestAnimationFrame(()=>holes.forEach((h,k)=>setTimeout(()=>{if(!S.locked)moles[h].classList.add('up')},k*90)));
+}
+function hop(){moles.forEach(m=>m.classList.remove('up'));setTimeout(()=>{if(!S.locked)placeMoles();},260);}
+function hit(m,e){
+  if(!S||S.locked||m.dataset.k===''||!m.classList.contains('up'))return;
+  sfx('bonk');resolve(+m.dataset.k,m,e);
+}
+function pow(e,text,color){const p=document.createElement('div');p.className='pow';p.textContent=text;p.style.color=color;p.style.left=(e.clientX-20)+'px';p.style.top=(e.clientY-30+window.scrollY)+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),650);}
+function resolve(k,m,e){
+  S.locked=true;clearTimeout(roundTimer);clearTimeout(hopTimer);cancelAnimationFrame(raf);
+  const x=S.x,right=S.opts.indexOf(x),ok=k===right,rm=S.map[right];
+  if(ok){
+    m.classList.add('hit','ok');sfx('ok');
+    S.combo++;S.best=Math.max(S.best,S.combo);
+    const left=Math.max(0,1-(performance.now()-S.t0)/ROUND_MS);
+    const pts=S.isRetry?0:10+Math.round(left*10)+(S.combo>=3?5:0);
+    S.score+=pts;if(!S.isRetry)S.ok++;
+    if(e)pow(e,pts?'+'+pts:'✓','#16a34a');
+    $('fb').textContent=`✓ ${x.w} ＝ ${posText(x.p)} ${x.zh}`;
+  }else{
+    if(m){m.classList.add('bad');if(e)pow(e,'✗','#dc2626');}
+    rm.classList.add('show','up');sfx('bad');S.combo=0;
+    if(!S.retried.has(x.w)){S.retried.add(x.w);S.queue.push(x);}
+    if(!S.wrong.includes(x))S.wrong.push(x);
+    $('fb').textContent=`${k===null?'⏰ 時間到！':'✗ 敲錯了！'}答案是 ${x.w}`;
+  }
+  LOG.push({lv:S.practice?0:S.lv+1,l:x.l,q:((x.p?posText(x.p)+' ':'')+x.zh),a:x.w,pick:k===null?'（時間到）':S.opts[k].w,ok,retry:S.isRetry,ms:Math.round(performance.now()-S.t0)});saveBest();
+  if(!S.isRetry)S.done++;
+  $('score').textContent=S.score;$('combo').textContent=S.combo>=2?`🔥 連續 ${S.combo}`:'';
+  setTimeout(()=>{moles.forEach(mm=>mm.classList.remove('up'));setTimeout(nextRound,300);},ok?700:1500);
+}
+
+function levelDone(){
+  S.playing=false;stopMusic();sfx('end');$('tbar').style.transform='scaleX(0)';
+  S.wrong.forEach(w=>WRONG_ALL.set(w.w,w));
+  const max=S.total*25;
+  if(!S.practice){
+    const prev=BEST[S.lv];
+    if(!prev||S.score>prev.score)BEST[S.lv]={score:S.score,ok:S.ok,total:S.total};
+    saveBest();
+    $('lvTitle').textContent=`第 ${S.lv+1} 關 完成！`;
+    $('lvMsg').innerHTML=`本關得分 <b>${S.score}</b>　一次答對 ${S.ok} / ${S.total} 題${S.wrong.length?`<br>要再複習：${S.wrong.map(w=>esc(w.w)).join('、')}`:'<br>全部一次答對！'}`;
+    $('nextBtn').style.display=S.lv<LEVELS.length-1?'':'none';
+    $('nextBtn').textContent=S.lv<LEVELS.length-1?`第 ${S.lv+2} 關 ▶`:'';
+  }else{
+    $('lvTitle').textContent='錯題練習完成！';
+    $('lvMsg').innerHTML=`答對 ${S.ok} / ${S.total} 題（練習不計入證書成績）`;
+    $('nextBtn').style.display='none';
+  }
+  $('lvWrongBtn').style.display=S.wrong.length?'':'none';
+  if(!S.practice&&S.lv===LEVELS.length-1&&Object.keys(BEST).length===LEVELS.length){showCert();return;}
+  $('lvScr').classList.add('on');
+}
+function renderMap(){
+  $('who').textContent=`${P.name}${P.cls?'　'+P.cls:''}`;
+  $('levels').innerHTML=LEVELS.map((L,i)=>{const b=BEST[i];return `<button class="lv${b?' done':''}" data-lv="${i}">第 ${i+1} 關<small>${b?`最佳 ${b.score} 分・${b.ok}/${b.total}`:'10 題'}</small></button>`;}).join('');
+  document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{$('mapScr').classList.remove('on');startLevel(+b.dataset.lv);});
+  $('mapScr').classList.add('on');
+}
+function showCert(){$('cert').src=makeCert();$('wrongBtn').style.display=WRONG_ALL.size?'':'none';$('lvScr').classList.remove('on');$('mapScr').classList.remove('on');$('endScr').classList.add('on');}
+function makeCert(){
+  const c=document.createElement('canvas');c.width=1080;c.height=1440;const g=c.getContext('2d');
+  const F=(w,s)=>`${w} ${s}px Arial, "Noto Sans TC", "Microsoft JhengHei", sans-serif`;
+  const grd=g.createLinearGradient(0,0,0,1440);grd.addColorStop(0,'#dff3ff');grd.addColorStop(1,'#c8f0b8');g.fillStyle=grd;g.fillRect(0,0,1080,1440);
+  g.strokeStyle='#d9a441';g.lineWidth=18;g.strokeRect(36,36,1008,1368);g.lineWidth=4;g.strokeRect(66,66,948,1308);
+  g.textAlign='center';g.fillStyle='#8b5a2b';g.font=F('bold',40);g.fillText('B5 Lesson 5–6 Vocabulary',540,165);
+  g.fillStyle='#d9480f';g.font=F('bold',80);g.fillText('單字打地鼠 得分證書',540,270);
+  g.fillStyle='#222';g.font=F('bold',64);g.fillText(P.name,540,390);
+  g.font=F('',38);g.fillStyle='#555';g.fillText(P.cls||'（未填班級座號）',540,445);
+  const done=LEVELS.map((_,i)=>BEST[i]);const total=done.reduce((s,b)=>s+(b?b.score:0),0);
+  const okSum=done.reduce((s,b)=>s+(b?b.ok:0),0),qSum=done.reduce((s,b)=>s+(b?b.total:0),0);
+  g.fillStyle='#444';g.font=F('bold',40);g.fillText('總分',540,540);
+  g.fillStyle='#16a34a';g.font=F('bold',150);g.fillText(total,540,690);
+  g.fillStyle='#222';g.font=F('bold',40);
+  g.fillText(`完成 ${done.filter(Boolean).length} / ${LEVELS.length} 關　一次答對 ${okSum} / ${qSum} 題`,540,770);
+  // table
+  const x0=190,w=700,rowH=68;let y=830;
+  g.font=F('bold',34);g.fillStyle='#8b5a2b';g.textAlign='left';
+  g.fillText('關卡',x0+20,y+45);g.textAlign='center';g.fillText('分數',x0+400,y+45);g.fillText('答對',x0+600,y+45);
+  g.strokeStyle='#d9a441';g.lineWidth=3;g.strokeRect(x0,y,w,rowH*(LEVELS.length+1));
+  LEVELS.forEach((_,i)=>{y+=rowH;g.beginPath();g.moveTo(x0,y);g.lineTo(x0+w,y);g.stroke();const b=BEST[i];
+    g.textAlign='left';g.fillStyle='#222';g.font=F('',34);g.fillText(`第 ${i+1} 關`,x0+20,y+45);
+    g.textAlign='center';g.fillStyle=b?'#222':'#aaa';g.fillText(b?b.score:'—',x0+400,y+45);g.fillText(b?`${b.ok} / ${b.total}`:'未完成',x0+600,y+45);});
+  g.textAlign='center';
+  if(WRONG_ALL.size){g.font=F('bold',30);g.fillStyle='#c2185b';let line='要再複習：',yy=1282;
+    for(const w of WRONG_ALL.keys()){const t=line+(line.endsWith('：')?'':'、')+w;if(g.measureText(t).width>880){g.fillText(line,540,yy);yy+=40;line=w;if(yy>1322){line='…';break;}}else line=t;}
+    g.fillText(line,540,yy);}
+  const d=new Date();g.textAlign='center';g.font=F('',30);g.fillStyle='#777';
+  g.fillText(`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,540,1362);
+  return c.toDataURL('image/png');
+}
+$('startBtn').onclick=()=>{
+  const nm=$('name').value.trim();if(!nm){$('err').textContent='請先輸入名字';return;}
+  ac();P.name=nm;P.cls=$('cls').value.trim();$('startScr').classList.remove('on');renderMap();
+};
+$('nextBtn').onclick=()=>{$('lvScr').classList.remove('on');startLevel(S.lv+1);};
+$('replayBtn').onclick=()=>{$('lvScr').classList.remove('on');startLevel(S.lv,S.practice?S.src:undefined);};
+$('lvWrongBtn').onclick=()=>{const w=S.wrong.slice();$('lvScr').classList.remove('on');startLevel(S.lv,w);};
+$('mapBtn').onclick=()=>{$('lvScr').classList.remove('on');renderMap();};
+$('certBtn').onclick=showCert;
+$('backMapBtn').onclick=()=>{$('endScr').classList.remove('on');renderMap();};
+$('wrongBtn').onclick=()=>{$('endScr').classList.remove('on');startLevel(0,[...WRONG_ALL.values()]);};
+
+function showLog(){
+  const groups={};LOG.forEach(r=>{(groups[r.lv]=groups[r.lv]||[]).push(r);});
+  const okN=LOG.filter(r=>r.ok).length;
+  $('logSum').textContent=LOG.length?`共 ${LOG.length} 筆，答對 ${okN} 筆、答錯 ${LOG.length-okN} 筆`:'還沒有答題記錄';
+  $('logList').innerHTML=Object.keys(groups).sort((a,b)=>(+a||99)-(+b||99)).map(lv=>`<h4>${+lv?`第 ${lv} 關`:'錯題練習'}</h4>`+groups[lv].map(r=>
+    `<div class="r ${r.ok?'ok':'no'}"><span class="m">${r.ok?'✓':'✗'}</span><span class="q">${esc(r.q)}${r.retry?'（再挑戰）':''}</span><span>${r.ok?'':`<span class="p">${esc(r.pick)}</span>`}<span class="a">${esc(r.a)}</span></span></div>`).join('')).join('');
+  $('logWrong').style.display=WRONG_ALL.size?'':'none';
+  $('logScr').classList.add('on');
+}
+document.querySelectorAll('[data-log]').forEach(b=>b.onclick=showLog);
+$('logClose').onclick=()=>$('logScr').classList.remove('on');
+$('logWrong').onclick=()=>{document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));startLevel(S?S.lv:0,[...WRONG_ALL.values()]);};
+</script>
+</body>
+</html>
